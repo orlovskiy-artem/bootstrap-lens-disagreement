@@ -1,0 +1,45 @@
+4e7ffc49db442b59
+[15:05:12] facts: 1979 {'s1': 1525, 's5b': 454}
+[15:06:35] model EleutherAI/pythia-1.4b at commit fedc38a16eea3bd36a96b906d78d11d2ce18ed79; 1.415B parameters, 24 layers, width 2048, float32, CPU, 16 threads
+[15:14:57] 250/1979 prompts, 502s
+[15:23:19] 500/1979 prompts, 1004s
+[15:31:38] 750/1979 prompts, 1503s
+[15:39:58] 1000/1979 prompts, 2003s
+[15:48:18] 1250/1979 prompts, 2503s
+[15:56:39] 1500/1979 prompts, 3004s
+[16:05:00] 1750/1979 prompts, 3505s
+[16:12:39] done: 1979 prompts in 3963s
+
+(a) share correct over all 1979 facts: 0.1011 (need >= 0.15): no
+(b) informative relations (>= 10 correct and >= 10 incorrect): 4 (need >= 5), holding 169 correct (need >= 150): no
+    capital, capital of, sport, color
+(c) S1 facts (1525): within-relation Spearman of F2 = log10(1 + count_so) with correct: +0.1602 [+0.1153, +0.2017] (need > 0 with the interval above zero): yes
+GATE: FAIL
+
+DESCRIPTIVE
+overall: correct 0.1011, correct_sub 0.1051
+set s1   n  1525: correct 0.1049, correct_sub 0.1089   (pythia-410m S1, substring: 0.069 from results/phaseA/s1.log)
+set s5b  n   454: correct 0.0881, correct_sub 0.0925
+
+relation             n  correct   share    sub   share  s1 share s5b share  informative
+capital            132       43   0.326     43   0.326     0.300     0.406  yes
+capital of         132       41   0.311     41   0.311     0.340     0.219  yes
+place of birth     132        4   0.030      4   0.030     0.040     0.000  
+country            132        9   0.068     17   0.129     0.080     0.031  
+author             132        2   0.015      2   0.015     0.020     0.000  
+director           132        0   0.000      0   0.000     0.000     0.000  
+producer           132        2   0.015      2   0.015     0.020     0.000  
+screenwriter       132        0   0.000      0   0.000     0.000     0.000  
+composer           132        0   0.000      0   0.000     0.000     0.000  
+father             132        0   0.000      0   0.000     0.000     0.000  
+mother             106        0   0.000      0   0.000     0.000     0.000  
+occupation         132        1   0.008      1   0.008     0.010     0.000  
+genre              132        4   0.030      4   0.030     0.030     0.031  
+sport              132       72   0.545     72   0.545     0.550     0.531  yes
+religion           132        9   0.068      9   0.068     0.080     0.031  
+color               25       13   0.520     13   0.520     0.520         —  yes
+
+S1 facts: within-relation Spearman of F1 = log10(1 + count_s) with correct: +0.0935 [+0.0440, +0.1394]
+median model output entropy (nats): correct 4.5637, incorrect 5.6430
+object's first token is top-1: 0.0384
+[16:12:39] written results/phaseA/a4_facts_model.npz, results/phaseA/a4_gate.json, results/phaseA/a4_gate.log

@@ -1,0 +1,54 @@
+b09d3af27e14e37a
+[18:46:46] gate results/phaseA/a4f_gate.json: PASS, commit fedc38a16eea3bd36a96b906d78d11d2ce18ed79
+[18:46:46] loading EleutherAI/pythia-1.4b at fedc38a16eea3bd36a96b906d78d11d2ce18ed79, CPU float32, 16 threads
+[18:46:54] corpus: 1793 docs -> 3906 windows, 32 chunks of 122 (3904 windows used); first window identical to the 410m tokenizer's: yes; all windows identical: True; held-out: 51 docs -> 128 windows
+[18:47:49] residual-norm medians (h_0 .. h_24): 0.97 24.61 28.67 34.43 37.69 41.99 45.05 45.96 50.50 51.04 51.24 55.68 58.70 66.00 74.08 85.14 92.58 105.77 118.16 134.74 156.70 162.67 166.75 167.06 129.22
+[18:54:07] FIRST CHUNK: 378s; estimated total for 32 chunks 3.36 h
+[18:54:07] chunk 1/32: 378s, ~195 min left
+[18:58:09] chunk 2/32: 242s, ~155 min left
+[19:02:11] chunk 3/32: 241s, ~139 min left
+[19:06:12] chunk 4/32: 241s, ~129 min left
+[19:10:13] chunk 5/32: 241s, ~121 min left
+[19:14:15] chunk 6/32: 241s, ~114 min left
+[19:18:17] chunk 7/32: 242s, ~109 min left
+[19:22:18] chunk 8/32: 241s, ~103 min left
+[19:26:19] chunk 9/32: 241s, ~98 min left
+[19:30:21] chunk 10/32: 242s, ~94 min left
+[19:34:22] chunk 11/32: 241s, ~89 min left
+[19:38:24] chunk 12/32: 242s, ~84 min left
+[19:42:26] chunk 13/32: 242s, ~80 min left
+[19:46:27] chunk 14/32: 241s, ~75 min left
+[19:50:29] chunk 15/32: 242s, ~71 min left
+[19:54:31] chunk 16/32: 241s, ~67 min left
+[19:58:32] chunk 17/32: 241s, ~62 min left
+[20:02:34] chunk 18/32: 242s, ~58 min left
+[20:06:35] chunk 19/32: 241s, ~54 min left
+[20:10:36] chunk 20/32: 241s, ~50 min left
+[20:14:38] chunk 21/32: 242s, ~45 min left
+[20:18:39] chunk 22/32: 241s, ~41 min left
+[20:22:41] chunk 23/32: 242s, ~37 min left
+[20:26:42] chunk 24/32: 242s, ~33 min left
+[20:30:44] chunk 25/32: 241s, ~29 min left
+[20:34:46] chunk 26/32: 242s, ~25 min left
+[20:38:48] chunk 27/32: 241s, ~21 min left
+[20:42:49] chunk 28/32: 242s, ~16 min left
+[20:46:50] chunk 29/32: 241s, ~12 min left
+[20:50:52] chunk 30/32: 242s, ~8 min left
+[20:54:54] chunk 31/32: 241s, ~4 min left
+[20:58:55] chunk 32/32: 241s, ~0 min left
+[20:58:55] sink positions excluded: 0.459%
+[20:58:55] bootstrap counts per member identical to those regenerated for the 410m lens's meta: yes
+[20:59:07] ensemble fitted in 12s: K=16, 1989665 tokens
+[20:59:08] float32 chunk storage vs float64 total: relative difference in w_all <= 1.5e-05
+
+Check: 16384 held-out positions (128 windows of G0, sinks excluded), 1179s
+layer  KL logit lens   KL w_all  KL ensemble  median U_epi
+    8         4.5944     3.4377       3.3989     1.520e-02
+   12         2.8825     2.2087       2.1917     1.026e-02
+   16         1.9050     1.0323       1.0242     5.827e-03
+   20         1.4048     0.5346       0.5297     2.745e-03
+CHECK (all-data translator below the logit lens at all four layers): PASS
+
+[21:18:50] project 13.348 GiB + to write 1.126 GiB = 14.474 GiB (cap 15.0 GiB)
+[21:18:50] written results/phaseA/lens14b_K16_seed0.pt (1.063 GiB), results/phaseA/lens14b_lev.pt (64.1 MiB); project now 14.473 GiB
+[21:18:50] scratch statistics deleted: /tmp/claude-1000/-home-artem-Developer-kse-nlp-lab/841b7bdb-f5d7-498e-b6b8-7c1ddd5d9cc7/scratchpad/a4_fitscratch; total 2.53 h

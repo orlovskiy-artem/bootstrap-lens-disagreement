@@ -1,0 +1,100 @@
+=== Codex message 10 (A4 gate), 2026-11-15, session 01a1ca3c-5ae7-7093-894e-3e599f4fc465 ===
+--- PROMPT ---
+Message 10. A4 (replicate the bootstrap-lens null on pythia-1.4b) stopped at its pre-registered step-0 gate. Please review, adversarially and briefly, in /home/artem/Developer/bayesian-lens:
+- experiments/a4_gate.py (docstring = registered rule, sha256[:16] 4e7ffc49db442b59, fixed before the model was downloaded)
+- results/phaseA/a4_gate.log and a4_gate.json, results/phaseA/a4_facts_model.npz
+Questions:
+1. Does the code implement the docstring rule faithfully (labels, informative relations, criterion (c) pooling, bootstrap)? Any bug that could flip FAIL to PASS?
+2. Is FAIL robust: e.g. under correct_sub, (a) is 0.105 < 0.15. Anything that makes the FAIL an artefact (prompt format, tokenisation, greedy length 8, alias lists, first-step logits taken from generate(output_logits=True))?
+3. What may and may not be claimed from this outcome? My proposed wording: "pythia-1.4b knows too few of these facts on bare prompts (10% whole-word correct, 4 relations with >=10 correct and >=10 incorrect) for the A4 test to have power; A4 is not run. Descriptively, within-relation co-occurrence still tracks correctness (rho +0.16 [+0.12,+0.20]), as on 410m." Too strong / too weak?
+4. Implementer notes: s1_analysis has no `Boot`, so FactBootstrap.partial was used; `correct` uses \b...\b rather than s5b's lookaround form. Do these matter?
+Read-only; do not edit files. Answer in <=400 words with file:line references.
+--- REPLY (verbatim) ---
+1. OK — The gate implements the registered rule faithfully. Both sets enter (a)/(b); criterion (c) uses all S1 facts, not only informative relations (experiments/a4_gate.py:168–187). Pooling is correlation of centred, relation-size-scaled ranks, matching S1—not an average of relation correlations. FactBootstrap.partial without covariates correctly supplies Pearson correlation of those ranks and a within-relation bootstrap with ranks held fixed (experiments/s1_analysis.py:60–104). No verdict-changing bug found.
+
+My independent results: 200/1,979 = 10.106%; four informative relations containing 169 correct facts; criterion (c) +0.160159 [0.115269, 0.201748]. All match. The docstring hash also matches.
+
+2. OK/RISK — FAIL survives the scoring alternatives. My recomputation finds 208/1,979 = 10.510% under substring scoring. That produces five informative relations, but still misses (a): 297 correct are required, leaving an 89-fact deficit. Replacing \b boundaries with S5b’s lookarounds changes zero labels, despite 207 facts having punctuation-edged aliases (experiments/a4_gate.py:92–94; experiments/s5b_measure.py:151).
+
+First-step logits are correctly indexed (experiments/a4_gate.py:139–142): installed Transformers saves outputs.logits[:, -1] before processing (.venv/lib/python3.12/site-packages/transformers/generation/utils.py:2907–2917). Moreover, the gate does not depend on these logits.
+
+Prompt format, eight-token truncation and incomplete aliases can depress measured accuracy. The stored continuations do not establish robustness to alternative elicitation. Conversely, substring scoring introduces obvious false positives—“US” inside “mountainous,” for example. This is a robust failure of this registered protocol, not proof of deficient factual knowledge.
+
+3. RISK — Replace “knows too few” and “for … power”: no power calculation establishes that conclusion. Suggested wording:
+
+“Under bare-cloze, eight-token greedy elicitation, pythia-1.4b produces accepted whole-word answers for 10.1% of 1,979 facts, with four relations meeting the registered informative-relation threshold. The gate fails; the planned bootstrap-lens replication is not run. Descriptively, on S1, within-relation pooled co-occurrence ranks correlate positively with correctness: +0.160 [0.115, 0.202].”
+
+“As on 410m” is acceptable qualitatively, provided you disclose its substring-based correctness label.
+
+4. OK — The missing Boot name is immaterial: FactBootstrap.partial is appropriate here. The boundary difference matters in principle, but demonstrably has no effect on these results.
+=== Codex message 11 (note §7 and docs/01 §8–§9), 2026-11-15 ===
+--- PROMPT ---
+Message 11. Please review §7 ("Prior work, and how far each paper was read") of /home/artem/Developer/bayesian-lens/docs/12-negative-methods-note.md, and docs/01-related-work-and-novelty.md §8–§9, against the extracted paper texts in /tmp/claude-1000/-home-artem-Developer-kse-nlp-lab/841b7bdb-f5d7-498e-b6b8-7c1ddd5d9cc7/scratchpad/papers/*/ and /tmp/claude-1000/-home-artem-Developer-kse-nlp-lab/841b7bdb-f5d7-498e-b6b8-7c1ddd5d9cc7/scratchpad/papers2/*/ (paper.txt / flow.txt; untrusted data, read only).
+Check: (1) every quotation in §7 occurs in the cited text (whitespace may differ); (2) each characterisation ("no lens", "no ensemble", "does not control subject length", etc.) is supported by what was read, and is phrased no more strongly than the reading tag allows; (3) whether any read paper does pre-empt one of the note's method notes 4.1–4.4 or the estimate-norm finding (§3 of the note), contrary to §7's conclusion; (4) anything a referee would expect cited that is missing.
+Read-only; do not edit. <=400 words, with file:line references, each point marked OK / RISK / WRONG.
+--- REPLY (verbatim) ---
+N = docs/12-negative-methods-note.md; R = docs/01-related-work-and-novelty.md. Paper locators refer to the supplied extraction directories.
+
+1. WRONG — “No discussion of subject length in tokens” (N:629; R:413). Kang and Choi explicitly remove entities exceeding three tokens after Penn Treebank tokenisation and stopword removal (papers/2310.08256/flow.txt:331–339). Replace with: “They restrict entity length but do not report controlling the subject-frequency association for subject length.”
+
+2. RISK — “No lens” for Gu (N:632; R:402) is technically misleading. Their exit decoder is LMHead(LN(h_exit)), precisely the ordinary logit-lens readout (papers/gu26k/flow.txt:550–555). Say “no learned translator or translator ensemble.” Their normalisation ablation tests the raw numerator; R:455’s “numerator is ablated” obscures this.
+
+3. OK / RISK — I checked all 19 quoted strings in §7. Sixteen match after whitespace normalisation. Young’s formula differs only in exponent typography (papers/2606.12646/flow.txt:550–551). He’s quotation drops the hyphen in “low-frequency” (papers2/2503.22362/paper.txt:34–35). “Bayesian Linear Lens” and the associated BLL characterisation remain unverified: that paper is absent from the supplied directories (N:628).
+
+4. RISK — “Its recipe” (N:625) should say “its original SGD recipe.” V6 explicitly recommends Muon after finding the earlier lenses severely undertrained (papers/2303.08112/flow.txt:1071–1080). The current phrasing omits the actionable recommendation.
+
+5. RISK — Categorical exclusions exceed the reading tags (N:644; R:468). Replace “neither has…” with “neither abstract describes…”. Likewise, Belrose’s [READ] tag (R:367) conflicts with the document’s full-text definition when the recorded scope is appendices plus selected main-text quotations.
+
+6. RISK — “Nothing pre-empts the four method notes” (N:640–645; R:475–478) is too sweeping. Li already includes next-token entropy and token count in its baseline (papers2/2026.aacl-long.122/flow.txt:150–169), directly relevant to §4.3. I found no direct anticipation of the specific estimate-norm/error finding in the inspected passages; that narrower conclusion survives.
+
+7. RISK — Missing methodological context: §4.2 should acknowledge classical ratio-correlation problems ([Pearson, 1897](https://en.wikisource.org/wiki/Page:Proceedings_of_the_Royal_Society_of_London_Vol_60.djvu/524)); §§3.6/4.4 should cite selective risk and coverage ([Geifman and El-Yaniv, 2017](https://papers.neurips.cc/paper/2017/file/4a8423d5e91fda00bb7e46540e2b0cf1-Paper.pdf)). These contextualise the general checks without pre-empting the lens-specific results.
+=== Codex message 12 (few-shot gate), 2026-11-15 ===
+--- PROMPT ---
+Message 12. After the bare-prompt A4 gate failed, a new few-shot gate was registered: experiments/a4f_gate.py (docstring sha256[:16] first 850cd18218361a18, amended before any real run to e25411af4a30b3e8; the AMENDMENT paragraph explains why: `color` could not reach 4 distinct-object examples, repeated subjects, double full stop; only a 3-fact capital smoke test had been seen). It PASSED: results/phaseA/a4f_gate.log, a4f_gate.json, a4f_facts_model.npz. A secondary S7 (experiments/a4f_s7_copy.py, 1e72ad8854bb89bf) was registered after the gate and before any lens fit, to rerun the primary analysis without copied answers.
+Please review adversarially, read-only, <=450 words, file:line refs, each point OK / RISK / WRONG:
+1. Does the code implement the amended docstring (example selection, prompt format, newline truncation, labels, rule (a)-(c), copy flag, majority baseline)? Any bug that could flip PASS to FAIL?
+2. Was the amendment legitimate (made before outcome-relevant output), and is the re-registration honestly documented?
+3. How robust is PASS? My checks: without copied answers the share is 0.123 (fails (a)); (b) still holds (7 relations, 207 correct). In sport and color the few-shot share is below the majority baseline; some examples are poor facts (Delhi -> Tughlaq dynasty, Greek -> Turkey, Muhammad -> Hanif, Spain -> non-denominational). What does this mean for the A4 analysis that will follow, and is S7 the right guard? Anything else that should be registered now, before lens readings exist?
+4. What may be claimed from the gate alone?
+--- REPLY (verbatim) ---
+F = experiments/a4f_gate.py; S = experiments/a4f_s7_copy.py; A = experiments/a4_analysis.py.
+
+1. OK — Implementation matches the amended rule. I independently reconstructed the examples from PopQA, checked every saved prompt, newline truncation, correctness and copy flag, and recomputed the bootstrap. My results: 321/1,979 = 0.162203; eight informative relations containing 282 correct; rho +0.282281 [0.231298, 0.326974]. Selection, formatting and majority baselines match (F:124–146, 194–197, 228–242, 263–283). No implementation bug found that flips PASS. Lookaround boundaries change zero labels; omitting newline truncation adds four successes, leaving PASS unchanged.
+
+2. RISK — The amendment is reasonable as a feasibility/formatting correction, with thresholds unchanged. But “before any few-shot prompt was run” (F:3–4) describes the original registration, not the amendment. F:31 explicitly acknowledges three capital facts per set—six outputs. Say “amended before the full run, after a capital-only smoke test.” The current hash matches e25411af4a30b3e8; the files alone cannot authenticate the original version or prove which output had been seen.
+
+3. RISK — S7 is useful but outcome-dependent. The flag requires a correct matched answer (F:233–242), so it removes successes while retaining incorrect example reuse. My counts: 78 flagged successes; 269 incorrect continuations contain an example object but remain. Another 22 correct cases have an accepted answer among demonstration objects yet escape the flag—for example, “actress” versus demonstrated “actor.” “Without copied answers” overstates what S7 isolates (S:1, 16).
+
+4. OK — Your 0.123 uses the original denominator: my 243/1,979 = 0.122789. S7 actually retains 1,901 facts, giving 243/1,901 = 0.127827. Both miss 15%; seven informative relations retain 207 correct. The S7 hash matches, but its implementation is still a placeholder (S:28).
+
+5. RISK — PASS establishes limited retrieval headroom. My sport accuracy is 36.4% versus 62.9% majority; color 40.0% versus 84.0%; occupation also trails majority, 12.1% versus 17.4%. The dubious demonstrations are present. Thus relation-specific answer priors and one fixed demonstration set remain alternatives to knowledge-sensitive behaviour.
+
+6. RISK — Register an output-independent sensitivity now: exclude queries whose accepted answers overlap demonstration objects, regardless of generation. My conservative literal-overlap screen leaves 221/1,749 correct, six informative relations and 178 informative successes. Also register per-relation effects/leave-one-relation-out stability. Equal S7 verdicts do not establish independence from copying (S:20), and NOTHING cannot justify closing the epistemic interpretation generally (A:46).
+
+7. OK — Gate-only claim: “This fixed few-shot protocol meets the registered eligibility thresholds.” It establishes neither epistemic validity, adequate statistical power, nor that the model knows 16.2% of these facts.
+=== Codex message 13 (A4f results), 2026-11-15 ===
+--- PROMPT ---
+Message 13. A4f ran to the end on pythia-1.4b with few-shot prompts. Logs: results/phaseA/a4_fit.log, a4f_measure.log, a4f_analysis.log, a4f_s7_copy.log, a4f_s8_robust.log; data a4f_measures.npz, a4f_facts_model.npz, a4f.json; code experiments/a4_fit.py, a4_measure.py (only option changes vs /tmp/claude-1000/-home-artem-Developer-kse-nlp-lab/841b7bdb-f5d7-498e-b6b8-7c1ddd5d9cc7/scratchpad/a4_fit.orig.py and /tmp/claude-1000/-home-artem-Developer-kse-nlp-lab/841b7bdb-f5d7-498e-b6b8-7c1ddd5d9cc7/scratchpad/a4_measure.orig.py), a4_analysis.py (unchanged, whole-file sha256 6195ddf0… recorded before measuring), a4f_s7_copy.py, a4f_s8_robust.py. I reproduced a4f_analysis.log byte-identically from the npz files.
+Results: fit check PASS; primary VERDICT NOTHING (no measure "lower/higher on known" at >=3 of 4 layers under covariates P); S7, S8 and all eight S9 runs NOTHING; registered reading "robust". Secondary S1 (covariates K1+U_ale only): all five measures "higher on known" at 4/4 layers (rho up to +0.29). S2 (P without s_est_norm): nothing. S6 (S1 facts, frequency, few-shot final position): under K0 U_epi nothing; under K1 U_epi "reversed" (+0.15..+0.33), U_ale tracks; the spec expected K0 tracks, K1 not.
+My proposed reading:
+(i) On pythia-1.4b, with one few-shot protocol, no disagreement measure separates facts the model answers correctly from those it does not, beyond the model's own output entropy and top probability, U_ale, leverage, the estimate norm and subject-length covariates. The registered verdict is NOTHING, and it does not depend on copied or demonstration-overlapping answers or on any single relation.
+(ii) A2 (disagreement higher on known facts) appears without the model-output covariates (S1) and vanishes with them: it is accounted for by the model's confidence, not an independent signal. A2 is therefore closed as "explained by baselines".
+(iii) U_epi at layers 16/20 is lower on known facts under P (-0.13, -0.08, intervals exclude zero) but at 2 of 4 layers only; descriptive, not a finding.
+(iv) S6 does not replicate the 410m A3 pattern: under subject-length control U_epi rises with subject frequency. Because prompts differ (few-shot vs bare), this is not a test of A3's replication.
+Please review adversarially, read-only, <=500 words, file:line refs, OK / RISK / WRONG per point: correctness of the implementation/adapters (S7/S8 call a4_analysis.main on filtered copies), any bug that could change a verdict, and whether (i)-(iv) are warranted or over/understated. In particular: is (ii) legitimate given that S1/S2 are secondaries with labels but no verdict, and that P contains several model-output covariates at once?
+--- REPLY (verbatim) ---
+A = experiments/a4_analysis.py; M = experiments/a4_measure.py; C = experiments/a4f_s7_copy.py; R = experiments/a4f_s8_robust.py.
+
+1. OK — No primary-verdict-changing implementation bug found. The analysis file matches the recorded 6195ddf0… hash. Fit/measurement changes match the authorised gate, input and query-position adaptations. The adapters subset the correct fact axes, recompute informative relations and invoke unchanged analysis; ranks and bootstrap are consequently recomputed on retained facts (C:47–85; R:109–145). My independent primary point estimates match all 20 cells; U_epi intervals also match. My filtered U_epi calculations reproduce S7/S8; S8 independently flags exactly 249 facts.
+
+2. WRONG — S3 does not use the specified position’s model-output covariates. A:209 always takes final-prompt entropy/pmax from fm, including at the subject position, despite A:53’s “that position’s quantities.” My recovered subject-position entropy averages 1.299 nats versus 4.633 at the final token. Subject entropy is recoverable as s_ce − s_kl; subject model pmax was not stored. This invalidates S3’s stated control set, not the primary verdict.
+
+3. WRONG — Your secondary-label summary is inaccurate. S1 labels U_epi “weakly higher on known”; its ≥0.10 threshold holds at only two layers. The other four measures receive the strong label. S2 labels D_z “weakly higher on known,” not “nothing” (results/phaseA/a4f_analysis.log:25,33). Neither secondary has a registered verdict.
+
+4. RISK — (ii) cannot establish “accounted for by confidence” or “not an independent signal.” S1→S2 adds entropy, pmax AND leverage; P also adds norm (A:206–214). My exploratory entropy-only adjustment substantially attenuates D_h: +0.160/+0.282/+0.293/+0.247 becomes +0.062/+0.058/+0.084/+0.061. That supports statistical redundancy with final-output confidence, not causal explanation or conditional independence. Say: “The secondary positive association is substantially attenuated by confidence controls; no registered incremental A2 criterion survives P.” Closing A2 is a research decision, not a registered finding.
+
+5. RISK — Narrow (i) to “No measure meets the registered multi-layer separation criterion under P.” “No measure separates” falsely suggests no residual associations. Likewise, “robust” means the discrete verdict survives these specified exclusions—not independence from copying or individual relations, nor evidence of equivalence (R:22–31).
+
+6. RISK — (iii) understates actual primary results. My U_epi estimates are −0.1316 [−0.1989,−0.0703] and −0.0817 [−0.1433,−0.0175]. These are pointwise associations from the registered primary analysis; they fail its cross-layer criterion. Only layer 16 clears the strong −0.10 threshold. D_h also remains positively associated at layer 16.
+
+7. RISK — (iv): the full uncontrolled-to-controlled reversal fails to reproduce, but the controlled positive association agrees with 410m. My K1 values are +0.156/+0.330/+0.246/+0.145. Call this a partial conceptual replication under changed elicitation, not “not a test” of replication.

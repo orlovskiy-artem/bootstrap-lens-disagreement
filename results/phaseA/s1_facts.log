@@ -1,0 +1,49 @@
+14267 PopQA rows -> 1525 facts
+  capital          100   page views: min 30, median 6413, max 454969   e.g. 'The capital of Plaza is' -> 'Guarenas'
+  capital of       100   page views: min 66, median 8468, max 718380   e.g. 'The city of Jesús is the capital of' -> 'Lauricocha Province'
+  place of birth   100   page views: min 26, median 455, max 151737   e.g. 'The birthplace of Gyula Czimra is the city of' -> 'Budapest'
+  country          100   page views: min 8, median 1164, max 246420   e.g. 'The country where Chicche District is located is' -> 'Peru'
+  author           100   page views: min 20, median 1233, max 671954   e.g. 'The author of Just a Matter of Time is' -> 'James Hadley Chase'
+  director         100   page views: min 5, median 1467, max 291114   e.g. 'The director of The Saint is' -> 'Abdur Rashid Kardar'
+  producer         100   page views: min 19, median 1505, max 490576   e.g. 'The producer of O skliros andras is' -> 'Finos Film'
+  screenwriter     100   page views: min 37, median 1561, max 195702   e.g. 'The screenwriter of Exit the Vamp is' -> 'Clara Beranger'
+  composer         100   page views: min 39, median 1381, max 289775   e.g. 'The composer of Tea for One is' -> 'Jimmy Page'
+  father           100   page views: min 30, median 1576, max 15101521   e.g. 'The father of Levan Gruzinsky is' -> 'Prince Bakar of Kartli'
+  mother           100   page views: min 115, median 6093, max 1291432   e.g. 'The mother of Constantine I, King of Armenia is' -> 'Keran, Queen of Armenia'
+  occupation       100   page views: min 26, median 1494, max 940772   e.g. 'The occupation of Adil Shamoo is' -> 'biochemist'
+  genre            100   page views: min 31, median 1460, max 427893   e.g. 'The genre of The Mark Waters Story is' -> 'docudrama'
+  sport            100   page views: min 27, median 1074, max 316448   e.g. 'The sport played by Lukáš Bodeček is' -> 'association football'
+  religion         100   page views: min 3, median 1472, max 706284   e.g. 'The religion of Angelo Maria Rivato is' -> 'Catholic Church'
+  color             25   page views: min 541, median 20628, max 674651   e.g. "The color of Rosa 'Ingrid Bergman' is" -> 'red'
+  100/3050 queries, 0 new requests, 0s
+  200/3050 queries, 0 new requests, 0s
+  300/3050 queries, 0 new requests, 0s
+  400/3050 queries, 0 new requests, 0s
+  500/3050 queries, 0 new requests, 0s
+  600/3050 queries, 0 new requests, 0s
+  700/3050 queries, 0 new requests, 0s
+  800/3050 queries, 0 new requests, 0s
+  900/3050 queries, 0 new requests, 0s
+  1000/3050 queries, 0 new requests, 0s
+  1100/3050 queries, 0 new requests, 0s
+  1200/3050 queries, 100 new requests, 199s
+  1300/3050 queries, 200 new requests, 399s
+  1400/3050 queries, 300 new requests, 601s
+  1500/3050 queries, 400 new requests, 804s
+  1600/3050 queries, 500 new requests, 1297s
+  1700/3050 queries, 600 new requests, 2141s
+  1800/3050 queries, 700 new requests, 2517s
+  1900/3050 queries, 800 new requests, 2797s
+  2000/3050 queries, 900 new requests, 3051s
+  2100/3050 queries, 1000 new requests, 3307s
+  2200/3050 queries, 1100 new requests, 3536s
+  2300/3050 queries, 1200 new requests, 3755s
+  2400/3050 queries, 1300 new requests, 3970s
+  2500/3050 queries, 1400 new requests, 4187s
+  2600/3050 queries, 1500 new requests, 4401s
+  2700/3050 queries, 1600 new requests, 4619s
+  2800/3050 queries, 1700 new requests, 4857s
+  2900/3050 queries, 1800 new requests, 5102s
+  3000/3050 queries, 1900 new requests, 5332s
+  3050/3050 queries, 1950 new requests, 5442s
+written results/phaseA/s1_facts.json; subject count missing for 0, pair count missing for 0, pair count approximate for 395

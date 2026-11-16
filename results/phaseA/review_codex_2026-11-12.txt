@@ -1,0 +1,341 @@
+Codex (gpt-6.1-sol) review, 2026-11-12. Continues the conversation saved in review_codex_2026-11-11.txt (same session; these are its sixth and seventh messages). Questions and replies verbatim.
+
+================ SIXTH MESSAGE (same conversation): review of the norm / KL-trained-lens experiment ================
+Sixth message in this review. Same project, same rules: read-only, verify against the files, do not take my word for any number. Be blunt.
+
+WHAT WAS RUN (your suggestion 2 from the fifth message: dependence on the translator's training objective, raw and centred norms, layers 8/14/19, unused documents)
+Three specs, fixed as docstrings before any training or measurement; implemented and run once each by another model; I did not touch the code.
+- experiments/a1_norm_train.py (docstring sha256[:16] 13d332589740b0d1): 16-member bootstrap ensemble + all-data translator trained on the tuned-lens KL objective at layers 8, 14, 19; same fitting text and same bootstrap counts as the ridge ensemble; zero init (residual form h + [h,1]W), one pass, batch 1024; pilot between SGD-Nesterov (lr 1, clip 1) and Adam (1e-3) on validation windows -> Adam. Log results/phaseA/a1_norm_train.log; lens results/phaseA/kl_lens_K16_seed0.pt.
+  One addition after the spec was frozen and before any training: option --require-below-ridge 2 (stop if the pilot winner is not below the ridge translator's validation KL at >= 2 layers) and pilot checkpoints at 25/50/75/100%. It did not stop (3 of 3).
+- experiments/a1_norm_measure.py (41d3b3b4c78b9371): 884 windows from documents front[1793:2192] of the fitting-side shuffle — documents the ridge fit never read (it used 1,793 of 9,000) and no earlier experiment touched; 21,216 positions, 398 documents. Ridge ensemble layers 8–20; KL ensemble layers 8/14/19 under prefix kl_. New arrays: s_cnorm, s_cmean, est_cnorm, ln_spread. Output results/phaseA/a1_norm_measures.npz, log a1_norm_measure.log.
+- experiments/a1_norm_analysis.py (48ecd21952f57c69; whole file sha256 3da4be1c… recorded before the measurement, unchanged after). Log results/phaseA/a1_norm_analysis.log, results/phaseA/a1_norm.json.
+
+REGISTERED OUTCOMES (q = 0.20; G = relative reduction in mean lens KL of the kept 80% against the comparison model)
+Part R — ridge lens, four risk models fitted on ALL a1_fresh positions and applied frozen to the new positions, layers 8–20:
+- R-i  BASE1+norm vs BASE1: "confirmed" (strong 11/13, weak 13/13), G +0.043 … +0.080.   Expected beforehand: confirmed, 0.04–0.08.
+- R-ii FULL1+norm vs BASE1+norm: "the ensemble adds nothing material" (strong 0/13, weak 3/13; interval's upper end below 5% at 13/13), G +0.010 … +0.027.   Expected: adds nothing material, 0.00–0.02.
+- R-iii FULL1 vs BASE1: "useful against a single translator" 13/13, G +0.058 … +0.082.   Expected: useful.
+Part X — both lenses, layers 8/14/19, new positions only, five folds by document, training purged of windows holding a scored-fold position:
+- ridge: X-i "norms useful" (+0.065 +0.055 +0.073); X-ii "adds a little" (+0.009 +0.023 +0.024; weak pass 2/3) — I had written "adds nothing material" as the expectation, so this misses by one notch; X-iii "useful without the norms".
+- KL lens: valid at 3/3 layers (mean KL 2.564 / 1.361 / 0.635 against ridge 3.910 / 2.110 / 0.774). X-i "norms useful" (+0.031 +0.054 +0.098; strong 2/3); X-ii "adds nothing material" (+0.049 [+0.026,+0.076], +0.019, +0.014; weak 1/3; excludes 5% at 2/3); X-iii "useful without the norms" (+0.079 +0.063 +0.097). I wrote no expectation for the KL lens. Fixed reading printed: "the same picture in both constructions".
+I re-derived every Part R cell (13 layers) and every Part X cell (both lenses) with code that imports nothing from the project; all agree to three decimals.
+
+EXPLORATORY (mine, after seeing the output): experiments/a1_norm_explore.py -> results/phaseA/a1_norm_explore.log
+A. Ridge lens: by decile of the single translator's estimate norm, ||h_L||^2 rises about fourfold (layer 8: 1064 -> 4195) while the squared error ||h_L − est||^2 is almost flat (843 -> 1291); so the relative error falls as the norm grows (Spearman −0.63, −0.72, −0.68 at layers 8, 14, 19) and the KL falls with it (layer 8: 5.61 -> 2.29; 14: 3.11 -> 1.30; 19: 1.03 -> 0.53). Mean ||h_L − est||^2 equals mean(||h_L||^2 − ||est||^2) within 3% at all three layers. KL lens: its estimate is not a state estimate (squared error about as large as ||h_L||^2), and at layer 8 its norm does not track ||h_L|| (Spearman +0.009; +0.447 at 14, +0.636 at 19).
+B. Oracle-side mediation (same cross-fit): with the TRUE final norm in the baseline, the estimate's norms still add +0.041 / +0.059 / +0.015 (ridge 8/14/19) and +0.017 / +0.024 / +0.022 (KL). With the MODEL's entropy in the baseline they add +0.033 / +0.052 / +0.065 (ridge) and +0.001 / +0.026 / +0.058 (KL).
+C. Cross-construction: for the ridge lens, adding the KL lens's single-translator entropy, top probability, margin and norm to BN gains +0.070 / +0.112 / +0.071, and the ridge ensemble then adds −0.001 / +0.005 / +0.007. For the KL lens, the ridge translator's four numbers add +0.013 / +0.009 / +0.001, and the KL ensemble adds +0.037 [+0.007,+0.075] / +0.014 / +0.010 beyond them. At KL layer 8 each disagreement measure alone carries most of it (D_h +0.048, U_epi +0.038, ratio +0.038, D_z +0.039 beyond BN).
+
+MY DRAFT READING
+1. The norm result is now a registered out-of-sample confirmation for the ridge lens (frozen models, untouched documents), and it holds for a KL-trained lens at layers 14 and 19; at layer 8 of the KL lens it is weak (+0.031, weak pass only).
+2. For the ridge lens the ensemble's increment beyond the norm is 1–3% — below the 5% bar everywhere, but the interval's lower end is above zero at 9 of 13 layers (Part R). "Adds nothing material" is the registered label; "small and probably not zero" is the honest description.
+3. KL lens: the registered label and reading stand as printed, but layer 8 does not fit "the same picture": there the norm is weak and the ensemble adds about 5% (interval does not exclude 5%). With one layer I cannot tell a depth trend from noise. I intend to report the label and the exception side by side and not claim either a revival or a closure for early layers.
+4. Mechanism (exploratory, no intervention): a least-squares state estimate has roughly constant absolute error, the readout sees only direction (final LayerNorm), so a large estimate means a small angular error; none of the lens's output-side confidence numbers can see the norm. For a KL-trained translator the norm is not pinned by the objective, so it is informative only where it happens to track the final norm (later layers, where the identity initialisation already does).
+5. Practical: against a second, differently-trained single translator the ridge ensemble adds nothing; the reverse does not hold at KL layer 8.
+
+WHAT I WANT FROM YOU
+A. Implementation against the specs, all three scripts. Training: bootstrap weighting of the loss, the pilot split and whether the pilot or the --require-below-ridge addition contaminates anything, the shared minibatch order and zero init across members, the learning-rate schedule. Measurement: is the new stream really disjoint from the ridge fitting text, from the KL training text and from the a1_fresh positions (check indices, not my words); the KL-lens decode. Analysis: frozen fit and frozen thresholds, the purge, label code, validity rule, the reading.
+B. Recompute yourself: Part R at two layers of your choice, and Part X for the KL lens at layer 8 (all three rules).
+C. Is this KL ensemble a fair test of "a bootstrap ensemble of a KL-trained lens"? One pass, 488 Adam steps, members differ only by bootstrap weights. The members' mean reading is worse than the all-data translator (2.608 vs 2.564 at layer 8). Could the layer-8 disagreement signal be optimisation noise or undertraining rather than data sensitivity? What on the stored arrays or the saved lens would tell?
+D. Wording: are points 1–3 and 5 right, too strong, too weak? Is it acceptable to print the fixed reading "the same picture in both constructions" given layer 8? What is the defensible one-sentence claim now?
+E. Is the mechanism in point 4 right? What does B (norm adds beyond the true final norm at layers 8 and 14) do to it? Best single test.
+F. Brainstorm, ranked, and say what you would drop: (1) stop and write the negative/methods note; (2) a registered follow-up of the layer-8 exception — KL ensembles at early layers (say 4, 6, 8, 10, 12) on the still-unused documents front[2192:], rule fixed beforehand; (3) the "two differently-trained single translators" baseline as the thing to recommend instead of an ensemble; (4) anything better. For (2), give the design you would register and the result that would change the picture.
+
+Answer in plain text with the same headings A–F. Give numbers you computed yourself and mark them as yours.
+
+---------------- Reply ----------------
+A. Implementation against the specifications
+
+OK. I found no implementation bug that overturns the reported results. The three docstring hashes match. My whole-file hash of a1_norm_analysis.py also matches 3da4be1cd06ad38a7f1d8c5367e4293893852c35e4c7911daec2a1c3cf149ac1.
+
+Training:
+- Bootstrap weights enter the loss correctly, with a separate weighted mean for each translator. Summing these losses does not couple the translators’ gradients (a1_norm_train.py:299–315).
+- Initialisation, minibatch permutation and learning-rate schedule match the spec (lines 326–342, 405). Adam’s moments are elementwise; putting members in one parameter tensor does not mix their optimiser states.
+- My regenerated bootstrap counts exactly match the saved counts. Independently re-solving ridge members 0 and 15 gives maximum relative weight differences of 2.668e−8 and 2.771e−8, matching the log.
+- The pilot removes validation positions before training, selects by the final validation-loss sum, and restarts final training from zero. The intermediate checkpoints do not select the stopping point (lines 405–467).
+- The added ridge gate only determines whether final training proceeds. It does not alter the selected optimiser or inspect the evaluation documents.
+
+RISK. “Only the objective differs” is inaccurate. Ridge used every eligible fitting position; KL uses 128 sampled positions per window: 499,712 positions. Ridge also has explicit regularisation, whereas this KL fit has finite Adam training and no weight decay. This tests construction dependence, not an isolated objective change (training spec lines 17–49; step2_ridge_lens.py:109–117).
+
+The pilot is separated by window, not document, and ridge was fitted using its validation windows. Its ridge comparison is therefore not an independent validation comparison. Neither issue contaminates the new evaluation documents.
+
+Measurement:
+My reconstruction of the dataset-index sets gives zero overlap between front[1793:2192] and either the fitting indices order[:1793] or the entire held-out back 1,000 documents containing a1_fresh. Both ridge and KL fitting stop before this new range. Local document IDs must not be compared directly between these streams.
+
+My array checks give 21,216 positions, 884 windows, 398 sampled documents, exactly 24 positions per window, and maximum position 510. The stream consumed 399 documents; one contributes no sampled position. The KL layer mapping correctly uses hidden layers 8/14/19 with translator indices 0/1/2 (a1_norm_measure.py:247–253). The new centred norms and spread after LayerNorm implement their definitions (lines 99–110).
+
+Analysis:
+Frozen fits, empirical transforms, thresholds, document bootstrap and kept sets match the spec (a1_norm_analysis.py:296–323). Primary results fix coverage on the new data; frozen thresholds are a separate secondary analysis.
+
+The purge is correct (lines 343–364). My independently calculated fractions of other-fold positions retained for training are 0.92749, 0.91141, 0.92092, 0.93480 and 0.92408. There is no scored-document or shared-window leakage in Part X.
+
+Labels, validity filtering and the printed reading follow the written rules (lines 249–273, 393–413, 497–522). The problem is what those rules permit the prose to imply.
+
+RISK. Beating ridge is a quality screen, not evidence of convergence. Calling a KL translator that fails this comparison “not trained” is unjustified (spec lines 77–81). All three layers pass here, so this wording does not change the present calculations.
+
+
+B. Independent recomputation
+
+All numbers below are mine, computed from the arrays without importing project code. Intervals are the specified paired 500-resample document-bootstrap intervals. Gains are percentages of the comparison model’s retained mean error.
+
+Part R:
+
+Layer                 8           19
+BASE1 risk/R(0)       0.950319    0.797004
+BASE1+norm            0.888169    0.741701
+FULL1                 0.877754    0.731646
+FULL1+norm            0.873541    0.730119
+
+R-i:
+8:  +6.540% [5.255, 7.842]
+19: +6.939% [5.094, 8.828]
+
+R-ii:
+8:  +1.647% [0.630, 2.680]
+19: +1.562% [0.427, 2.689]
+
+R-iii:
+8:  +7.636% [6.412, 8.762]
+19: +8.201% [6.369, 10.146]
+
+The genuinely frozen-threshold gains also reproduce:
+
+Layer                 R-i       R-ii      R-iii
+8                     6.044%    1.995%    7.866%
+19                    6.998%    1.534%    9.024%
+
+Those secondary comparisons have unequal rejection fractions.
+
+Part X, KL lens, layer 8:
+
+B0 risk/R(0): 0.853960
+BN:           0.827115
+F0:           0.786112
+FN:           0.786332
+
+X-i:   +3.144% [1.233, 5.981] — weak pass.
+X-ii:  +4.931% [2.637, 7.649] — weak pass; does not exclude 5%.
+X-iii: +7.945% [4.008, 13.211] — strong pass.
+
+I also recomputed KL layers 14 and 19. Their X-i/X-ii/X-iii gains are respectively:
+
+14: 5.370%, 1.908%, 6.332%.
+19: 9.769%, 1.401%, 9.714%.
+
+These reproduce the aggregate labels.
+
+One sensitivity matters: my purely linear design gives a layer-8 ensemble increment of 5.663% [3.593, 7.892]. The distinction between “just below” and “just above” the 5% point-estimate threshold is not robust to the risk-model design.
+
+
+C. Is this a fair bootstrap KL ensemble?
+
+Yes, for the explicitly specified finite training algorithm. No, as a demonstrated approximation to converged bootstrap fits.
+
+Because initialisation and minibatch order are shared, the intended source of member differences is the bootstrap weighting. There is no separately randomised optimiser noise. However, different weights can induce different optimisation trajectories, convergence speeds and implicit regularisation. One pass cannot separate these effects from sensitivity of well-optimised solutions to the data.
+
+My saved-count checks show members retain 17–24 distinct chunks. Their position-weight effective sample sizes are approximately 42–62% of the all-data sample size. Worse member or mixture performance is therefore unsurprising; it does not itself diagnose undertraining.
+
+My measured layer-8 KLs are:
+- All-data translator: 2.563883.
+- Mean member reading: 2.608078.
+
+That difference is real, but inconclusive about optimisation. The pilot’s layer-8 Adam validation KL still falls from 2.2750 at 75% to 2.2351 at 100%. Annealing the learning rate towards zero can flatten a training curve without reaching a stationary solution.
+
+The saved endpoint weights cannot settle this. There are no final-training checkpoint readings, gradients, or same-bootstrap/different-order replicates. Parameter distances alone are especially poor convergence evidence because the decoder ignores some state-space changes.
+
+There is, however, another explanation for the layer-8 flag that the stored arrays can test immediately.
+
+My additional calculation: keeping the KL-trained BN/FN rejection sets fixed, FN improves retained KL by 4.931%, but worsens retained cross-entropy by 1.651%, with interval [0.299%, 2.900%] worse. Mean model entropy among kept positions rises from 2.24227 to 2.41887 nats.
+
+The cross-entropy contribution to the KL improvement is −0.689; the entropy contribution is +1.689. Thus this flag’s KL advantage comes entirely from retaining higher-model-entropy positions, overcoming worse cross-entropy. The linear-design flag behaves similarly.
+
+This does not invalidate the registered KL result. It sharply limits what “better translation-error flag” should suggest. It also gives a concrete alternative to an optimisation-noise explanation.
+
+
+D. Wording and the defensible claim
+
+Point 1 is substantially right. Specify that the KL result is cross-fitted within the new dataset, whereas the ridge Part R result transfers a previously fitted flag unchanged. Also, “weak” at KL layer 8 means below the chosen magnitude threshold, not absence of evidence: its norm increment has an interval above zero.
+
+Point 2 is right. My check of the saved intervals confirms nine positive lower bounds and thirteen upper bounds below 5%. “Small and probably nonzero” is much better than an unqualified “adds nothing.” These remain pointwise intervals, not thirteen independent confirmations.
+
+Point 3 is appropriately cautious about magnitude, but understates one conclusion: the layer-8 increment is detectably positive under the specified bootstrap. Its materiality relative to 5% is unresolved. Neither a revival nor closure of a substantial early-layer advantage is established.
+
+The fixed reading is reproducibly generated but scientifically overbroad. “Two of three endpoints meet the registered aggregate criterion” does not establish “the same picture in both constructions.” Moreover, ridge’s own Part X label is “adds a little,” rather than the expected “adds nothing material.”
+
+Print the fixed reading as a record of the preregistration, followed immediately by the endpoint exception and the actual ridge label. Do not adopt it as the unqualified conclusion. Preregistration does not make an overbroad interpretation correct.
+
+Point 5 needs a qualification. My cross-construction recomputations give residual ridge-ensemble gains of:
+
+8:  −0.082% [−0.875, 0.656]
+14: +0.464% [−0.388, 1.294]
+19: +0.738% [−0.726, 2.294]
+
+That supports “no demonstrated substantial increment beyond this two-translator baseline.”
+
+For KL layer 8, my reverse comparison is +3.668% [0.671, 7.548]. It supports a positive increment and leaves its material size unresolved. It does not prove an asymmetry in practically important ensemble value.
+
+Defensible one-sentence claim: Across these two lens constructions, predicted-state norms substantially strengthen single-translator baselines and leave generally small ensemble gains for flagging lens KL, with a positive but magnitude-unresolved early KL-lens exception whose retained-set advantage is driven by model entropy.
+
+
+E. The mechanism
+
+The ridge explanation is plausible in part. The full wording is too strong, and its KL-lens extension is contradicted by the results.
+
+My ridge layer-8 deciles reproduce:
+
+                         Lowest norm     Highest norm
+Mean final-state norm²     1064.39          4195.45
+Mean squared state error    842.76          1290.96
+Mean lens KL                  5.607            2.285
+
+Absolute error grows by 53%, rather than remaining constant. It grows much less than target-state energy. That supports a relative-error explanation, not a constant-error law.
+
+The approximate mean Pythagorean identity is also weaker evidence than it appears. At layer 8, my mean squared error is 3.43% above mean(target norm² − estimate norm²). More importantly, the near agreement pools substantial conditional discrepancies: in the lowest norm decile, the two quantities are 842.76 versus 511.53; in the highest, 1290.96 versus 1581.57. Cancellation helps produce the overall agreement.
+
+Your oracle-side results rule out “merely a proxy for the true final norm.” My independent recomputation finds that estimated norms still add:
+
+Ridge layer 8:  4.083% [2.142, 5.564].
+Ridge layer 14: 5.882% [4.538, 7.306].
+
+This is compatible with the estimated norm carrying information about regression shrinkage or directional predictability beyond the realised target magnitude. It is not causal mediation evidence, and a finite polynomial control cannot establish conditional independence.
+
+The KL explanation “informative only where it tracks the final norm” is false as written. At layer 8, my norm/final-norm correlation is +0.00887, yet the norms give the positive 3.144% gain. “Because identity initialisation already does” is also untested: input-state norms and alternative initialisations were not compared.
+
+Final LayerNorm removes the coordinate mean and approximately removes positive scale. Output confidence therefore cannot uniquely identify the pre-normalisation norm; it can still correlate with it through other structure. “Cannot see the norm” should describe this non-identifiability, not statistical independence.
+
+Best cheap test: condition tightly on the true final norm and examine directional accuracy as the estimated norm changes. I ran a version using the exact raw-vector cosine reconstructed from the stored norms and single-translator error.
+
+Across twenty final-norm bins, ridge’s estimate-norm/cosine correlation is positive in all twenty bins at every tested layer. Median correlations are +0.406, +0.534 and +0.385 at layers 8/14/19. This supports directional-predictability information beyond target magnitude.
+
+The KL lens does not share that geometry. At layer 19 those correlations are negative in all twenty bins, with median −0.510. Its decoded reading improves while raw-state alignment worsens. Do not explain both constructions using the same state-estimation mechanism.
+
+The exact centred-direction test still requires the final state’s coordinate mean, which was not stored.
+
+
+F. Next steps, ranked
+
+1. Write the methods/negative note now. Include the positive residual effects rather than forcing them into a disappearance narrative. The useful contribution is that apparently strong ensemble flagging depends heavily on baseline choice, target definition and translator construction. The epistemic interpretation remains unsupported.
+
+2. Before a five-layer sweep, run a focused optimisation control at layer 8. Cross bootstrap weights with minibatch order, and compare the present budget with a longer budget selected using separate validation documents. Include identical-weight replicates with different orders. This distinguishes between-bootstrap variation from within-bootstrap optimisation variation. Measure whether the residual flag survives and whether it still improves KL by keeping higher-entropy targets.
+
+3. Keep the two-translator baseline as a benchmark candidate, not yet a recommendation. Its ridge result is strong, but exploratory. Also compare absolute error from using the better KL translator directly. Two decoded translators are not automatically cheaper than D_h: an additional full unembedding can cost more than several affine state maps.
+
+4. Run the early-layer follow-up only if the optimisation control leaves a meaningful open question. I would register:
+
+- Layers 4/6/8/10/12, with layer 8 the primary replication and the others defining a secondary depth profile. Reserve whole unused documents for optimiser validation before allocating the untouched evaluation stream.
+- Fix training, bootstrap draws, budget-selection rule and convergence checks before evaluation. Retain both training budgets as a declared optimisation sensitivity.
+- Compare BN, BN plus the other single translator’s features, and that stronger baseline plus disagreement. Use purged document folds, q=0.20, and paired document intervals.
+- Report per-layer outcomes; do not let a majority label erase exceptions. Preserve the 5% criterion, distinguish a point estimate above 5% from an interval excluding 5%, and predefine the depth comparison.
+- Include the fixed-kept-set KL/cross-entropy/entropy decomposition. For a broader tooling claim, evaluate cross-entropy-targeted flags too.
+
+A reproducible, optimisation-stable increment above the strong baseline at layer 8 and neighbouring early layers would change the ensemble-tooling picture. An increment that vanishes with longer training, is matched by same-data order variation, or only improves KL through higher model entropy would substantially narrow it. None of those outcomes would by itself revive model epistemic uncertainty.
+
+I would drop a broad early-layer run using the unchanged one-pass recipe, further norm-only mediation tables, and larger ensembles until this focused control is resolved.
+
+================ SEVENTH MESSAGE (same conversation): check of the cross-entropy / entropy split and of the final reading ================
+Seventh message, short. Same rules: read-only, verify against the files, be blunt.
+
+I reproduced your new numbers: KL-trained layer 8, FN against BN — retained KL +4.9%, retained cross-entropy −1.7% [−2.9, −0.3], model entropy of the kept set 2.242 -> 2.419, share from cross-entropy −0.69; the direction test (ridge 20/20 bins positive, medians +0.406 / +0.534 / +0.385; KL-trained layer 19 0/20, median −0.510); members with 17–24 distinct chunks and effective sample size 0.42–0.62. Your corrections to my mechanism wording are accepted (error grows by half, not flat; the pooled Pythagorean agreement hides conditional gaps; "informative only where it tracks the final norm" is false at layer 8; "cannot see" means not identified, not independent; "only the objective differs" is wrong — positions per window and regularisation differ too).
+
+I then extended your decomposition to every registered comparison: experiments/a1_norm_explore2.py -> results/phaseA/a1_norm_explore2.log (exploratory, after your review).
+D1. Part R (ridge, frozen), kept sets at 20% rejection, KL = cross-entropy − model entropy:
+ - R-i, the norm: share of the KL gain that comes from cross-entropy, layers 8–20: +0.17 +0.06 +0.27 +0.26 +0.62 +0.72 +0.66 +0.65 +0.77 +0.47 −0.12 −1.24 −1.63. Retained cross-entropy improves by 0.2% to 2.3% at layers 8–17 (interval above zero at 12–16 only) and gets worse at 19 and 20 (−1.9% [−2.9, −0.9], −2.5% [−3.6, −1.4]).
+ - R-ii, the ensemble beyond the norm: retained cross-entropy improves by 1.1% to 1.7% at layers 8–18 (share above 1: the kept set's model entropy falls slightly), 0.3% at 19–20.
+ - R-iii: share +0.44 to +1.03 at layers 8–18, about zero at 19–20.
+D2. KL-trained lens, Part X: retained cross-entropy is WORSE in every comparison at every layer (X-i −0.9, −0.4, −2.2; X-ii −1.7, −1.1, −0.6; X-iii −2.6, −1.6, −2.7 percent at layers 8, 14, 19).
+F. With the model's output entropy added to both sides (oracle), the ensemble's gain beyond the norms: ridge +1.0% [−0.0, +1.8], +1.8% [−0.0, +4.0], +1.3% [−0.2, +2.9]; KL-trained +0.4% [−0.9, +1.8], +1.0% [+0.1, +1.8], +0.5% [−0.7, +1.5].
+H. Risk models fitted to cross-entropy as the target (same cross-fit): ridge — norms +0.9%, +0.5%, +0.2%; ensemble beyond them +1.2% [+0.4, +2.0], +1.2% [−0.2, +2.9], +0.3%; KL-trained — every comparison within −0.1% … +0.4%, every interval includes zero.
+
+MY FINAL READING
+1. Registered labels are reported as printed, each with what qualifies it: the ridge Part X label is "adds a little"; KL-trained layer 8 is a positive, magnitude-unresolved exception; the fixed reading is recorded, not adopted.
+2. The norm result is confirmed for KL as the error measure. A large part of it is selection on the model's output entropy: at layers 8–11 and 17–20 most or all of the KL gain comes from keeping positions where the model is less certain; only at layers 12–16 does most of it (62–77%) come from cross-entropy.
+3. For the ridge lens the ensemble's increment beyond the norm is small (1.0–2.7% of KL) and it is the cross-entropy part.
+4. For the KL-trained lens no flag improves retained cross-entropy, and the layer-8 exception is gone once the model's entropy is in the baseline. So I drop both the early-layer sweep and the optimisation control: whatever they showed about bootstrap versus optimisation variation, the gain they would be explaining is a model-entropy selection effect.
+5. With cross-entropy as the target nothing adds 2% in either lens.
+6. No further experiment on the flag line. Recommendation to the owner: write the negative/methods note; the decision is theirs.
+
+WHAT I WANT
+a. Recompute yourself: D1 at layers 8 and 19 (R-i and R-ii), F for the KL-trained lens at layer 8, H for ridge layer 8.
+b. Is point 4 a sound reason to drop your step 2, or does the control still answer something worth five hours of CPU?
+c. Anything in 1–6 overstated or wrong? In particular point 2: is "selection on the model's output entropy" a fair description of a flag that never sees that entropy?
+d. Your revised one-sentence claim.
+Plain text, headings a–d, your own numbers marked as yours.
+
+---------------- Reply ----------------
+a. Independent recomputation
+
+My results match the requested cells. Gains below are percentages; positive means improvement. Intervals are the specified paired document-bootstrap intervals.
+
+D1, ridge frozen flags:
+
+Layer 8, R-i:
+KL gain: +6.540%.
+Cross-entropy gain: +0.679% [−0.466, +1.721].
+Cross-entropy share: +0.1698.
+Kept-set model entropy: 2.36451 → 2.56623.
+
+Layer 8, R-ii:
+KL gain: +1.647%.
+Cross-entropy gain: +1.493% [+0.818, +2.250].
+Cross-entropy share: +1.5768.
+Kept-set model entropy: 2.56623 → 2.53324.
+
+Layer 19, R-i:
+KL gain: +6.939%.
+Cross-entropy gain: −1.882% [−2.930, −0.908].
+Cross-entropy share: −1.2371.
+Kept-set model entropy: 2.19549 → 2.29118.
+
+Layer 19, R-ii:
+KL gain: +1.562%.
+Cross-entropy gain: +0.253% [−0.364, +0.987].
+Cross-entropy share: +0.8081.
+Kept-set model entropy: 2.29118 → 2.29290.
+
+F, KL-trained layer 8, with model entropy added to both sides:
+My residual ensemble gain is +0.435% [−0.907, +1.806].
+
+H, ridge layer 8, models trained to predict cross-entropy:
+My retained-risk ratios are B0 0.957525, BN 0.948730, F0 0.940081, FN 0.937584.
+
+My gains are:
+
+- Norms, BN over B0: +0.919% [+0.530, +1.328].
+- Ensemble beyond norms, FN over BN: +1.175% [+0.352, +1.987].
+- Ensemble without norms, F0 over B0: +1.822% [+1.154, +2.400].
+
+I found no implementation error in these calculations. The decomposition uses differences in retained mean errors, rather than incorrectly dividing the two percentage gains (a1_norm_explore2.py:68–73). The oracle comparison and cross-entropy refitting implement their stated comparisons (lines 120–125, 148–158).
+
+
+b. Drop the optimisation control?
+
+Yes. I would no longer spend five hours on it for this paper.
+
+It still answers a legitimate question about whether this finite-training bootstrap measures optimisation instability or sensitivity of better-optimised translators to the data. But either answer would explain a signal whose demonstrated practical increment is now narrow, target-dependent and largely redundant with an oracle confidence variable.
+
+That is a resource decision, not a resolution of the optimisation question. Replace “whatever they showed” with “these results remove our practical motivation for investigating that distinction.” A differently trained ensemble could behave differently; the present arrays cannot establish otherwise.
+
+
+c. Corrections to the final reading
+
+1. Sound.
+
+2. Fair, provided you identify these layer ranges as the ridge Part R norm comparison. “Selection on model entropy” describes the resulting kept sets; it does not imply the flag receives entropy as an input.
+
+The precise wording is: “Higher model entropy among retained positions accounts arithmetically for much of the reduction in retained mean KL.” That is a descriptive decomposition, not proof that the flag internally estimates entropy or that entropy causally mediates its behaviour. The KL improvement remains real for the registered target.
+
+3. Mostly sound. Say its arithmetic contribution is predominantly cross-entropy. Do not imply a separately significant cross-entropy improvement at every layer: my layer-19 interval includes zero. Conversely, layer 8 has a clear positive cross-entropy increment, so the residual ridge result should not be dismissed as entirely an entropy-selection effect.
+
+4. Sound as a reason to stop, with narrower wording. Say “the tested KL-trained flags’ additions do not improve retained cross-entropy over their comparison baselines,” and “the layer-8 increment becomes small and statistically unresolved after oracle entropy adjustment.” Avoid “gone” as a claim of exact zero.
+
+Oracle entropy is unavailable to an early-layer user. Its explanatory success therefore limits the interpretation; it does not retroactively make the original deployable flag’s KL gain worthless.
+
+5. Literally false if it includes the combined addition. My ridge-layer-8 FN-over-B0 cross-entropy gain is +2.083% [+1.227, +3.030]. The two individually sub-2% increments combine to exceed 2%.
+
+If you mean only the three listed H comparisons, their point estimates are below 2%. That does not generally exclude 2%: for example, my F0-over-B0 interval reaches 2.400%. Use: “The listed incremental gains have point estimates below 2%, with small positive effects remaining for ridge and no detected improvement for the KL-trained lens.”
+
+6. Sound. Stop the flag experiments and write, while preserving those small positive ridge effects and the unresolved optimisation explanation.
+
+
+d. Revised one-sentence claim
+
+On Pythia-410m, norm-aware single-translator baselines leave mostly small ensemble gains for predicting lens KL, the larger KL improvements often reflect retaining higher-entropy model outputs rather than lower cross-entropy, and none establishes model epistemic uncertainty.

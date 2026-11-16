@@ -1,0 +1,81 @@
+e25411af4a30b3e8
+[17:23:17] facts: 1979 {'s1': 1525, 's5b': 454}
+[17:23:18] PopQA rows read: 14267
+[17:23:18] examples per relation: capital 4, capital of 4, place of birth 4, country 4, author 4, director 4, producer 4, screenwriter 4, composer 4, father 4, mother 4, occupation 4, genre 4, sport 4, religion 4, color 3
+example prompt (fact 0):
+The capital of United States of America is Washington, D.C.
+The capital of India is New Delhi.
+The capital of United Kingdom is London.
+The capital of Taiwan is Taipei.
+The capital of Plaza is
+'The capital of United States of America is Washington, D.C.\nThe capital of India is New Delhi.\nThe capital of United Kingdom is London.\nThe capital of Taiwan is Taipei.\nThe capital of Plaza is'
+[17:23:19] model EleutherAI/pythia-1.4b at commit fedc38a16eea3bd36a96b906d78d11d2ce18ed79; 1.415B parameters, float32, CPU, 16 threads
+[17:23:21] generate step-1 log-softmax vs plain forward, last input token: max |diff| = 0.0e+00
+[17:32:40] 250/1979 prompts, 562s
+[17:42:03] 500/1979 prompts, 1125s
+[17:51:21] 750/1979 prompts, 1682s
+[18:00:43] 1000/1979 prompts, 2245s
+[18:10:01] 1250/1979 prompts, 2802s
+[18:19:20] 1500/1979 prompts, 3361s
+[18:28:41] 1750/1979 prompts, 3922s
+[18:37:14] done: 1979 prompts in 4435s; prompt tokens median 52, max 75
+
+(a) share correct over all 1979 facts: 0.1622 (need >= 0.15): yes
+(b) informative relations (>= 10 correct and >= 10 incorrect): 8 (need >= 5), holding 282 correct (need >= 150): yes
+    capital, capital of, country, author, occupation, genre, sport, color
+(c) S1 facts (1525): within-relation Spearman of F2 = log10(1 + count_so) with correct: +0.2823 [+0.2313, +0.3270] (need > 0 with the interval above zero): yes
+GATE: PASS
+
+DESCRIPTIVE (few-shot beside bare prompt, a4_facts_model.npz)
+overall: correct 0.1622 (bare 0.1011), correct_sub 0.1662 (bare 0.1051)
+set s1   n  1525: correct 0.1764 (bare 0.1049), correct_sub 0.1816 (bare 0.1089)
+set s5b  n   454: correct 0.1145 (bare 0.0881), correct_sub 0.1145 (bare 0.0925)
+
+cross-table (rows bare correct, columns few-shot correct):
+               fs 0   fs 1
+      bare 0   1592    187
+      bare 1     66    134
+
+relation             n  corr  share   bare    sub   bare     s1    s5b   copy  major  informative
+capital            132    55  0.417  0.326  0.417  0.326  0.400  0.469  0.036  0.015  yes
+capital of         132    37  0.280  0.311  0.288  0.311  0.320  0.156  0.000  0.023  yes
+place of birth     132     9  0.068  0.030  0.068  0.030  0.090  0.000  0.000  0.015  
+country            132    75  0.568  0.068  0.614  0.129  0.580  0.531  0.467  0.333  yes
+author             132    13  0.098  0.015  0.098  0.015  0.120  0.031  0.000  0.015  yes
+director           132     6  0.045  0.000  0.045  0.000  0.060  0.000  0.000  0.015  
+producer           132     6  0.045  0.015  0.045  0.015  0.060  0.000  0.167  0.015  
+screenwriter       132     4  0.030  0.000  0.030  0.000  0.040  0.000  0.000  0.023  
+composer           132     2  0.015  0.000  0.015  0.000  0.020  0.000  0.000  0.023  
+father             132     2  0.015  0.000  0.015  0.000  0.020  0.000  0.000  0.015  
+mother             106     3  0.028  0.000  0.028  0.000  0.030  0.000  0.000  0.019  
+occupation         132    16  0.121  0.008  0.129  0.008  0.160  0.000  0.188  0.174  yes
+genre              132    28  0.212  0.030  0.212  0.030  0.220  0.188  0.321  0.068  yes
+sport              132    48  0.364  0.545  0.364  0.545  0.420  0.188  0.333  0.629  yes
+religion           132     7  0.053  0.068  0.053  0.068  0.050  0.062  0.286  0.523  
+color               25    10  0.400  0.520  0.400  0.520  0.400      —  1.000  0.840  yes
+  (share/sub: few-shot correct/correct_sub, each with the bare-prompt share beside it; s1/s5b: few-shot correct per set;
+   copy: share of correct facts whose matched answer is an example object; major: largest share of facts sharing one obj)
+copy share overall: 78/321 = 0.243
+
+examples per relation (subj -> obj, s_pop):
+  capital          United States of America -> Washington, D.C. (1629691); India -> New Delhi (1301086); United Kingdom -> London (1066107); Taiwan -> Taipei (978231)
+  capital of       Los Angeles -> Los Angeles County (379485); Dubai -> Emirate of Dubai (264470); Delhi -> Tughlaq dynasty (219227); Toronto -> Ontario (208499)
+  place of birth   Batman -> Gotham City (193508); Isaac -> Canaan (43190); Babyface -> Indianapolis (31327); Belly -> Jenin (14138)
+  country          Greek -> Turkey (117605); USS Constitution -> United States of America (94586); South China Sea -> Malaysia (43175); Australian Labor Party -> Australia (42258)
+  author           Facebook -> Chris Hughes (1551049); LinkedIn -> Reid Hoffman (278148); Beloved -> Toni Morrison (133630); Rent -> Jonathan Larson (123783)
+  director         Avatar -> James Cameron (237293); Lost -> J. J. Abrams (154447); Seven -> David Fincher (136347); Alien -> Ridley Scott (132756)
+  producer         Halloween -> John Carpenter (1137224); Titanic -> James Cameron (344637); Gladiator -> Ridley Scott (326466); Friends -> Marta Kauffman (294790)
+  screenwriter     Halloween -> Debra Hill (933638); Lost -> Elizabeth Sarnoff (154447); Seven -> Andrew Kevin Walker (136347); Troy -> David Benioff (118889)
+  composer         Halloween -> John Carpenter (933638); Hamilton -> Lin-Manuel Miranda (254893); Lost -> Michael Giacchino (154447); Saw -> Charlie Clouser (149597)
+  father           Jesus -> Joseph (353596); Krishna -> Vasudeva (164554); Charles II of England -> Charles I of England (163843); Nero -> Gnaeus Domitius Ahenobarbus (147784)
+  mother           Napoleon -> Letizia Bonaparte (384540); Jesus -> Virgin Mary (353596); Cher -> Georgia Holt (281641); Rekha -> Pushpavalli (244093)
+  occupation       Paul -> missionary (135900); Rumi -> poet (92800); Brigitte Bardot -> actor (78912); Scooter Braun -> talent manager (66280)
+  genre            Prince -> rock music (380230); Alien -> horror film (273178); Avatar -> science fiction film (237293); Lost -> science fiction television series (154447)
+  sport            Jason Kidd -> basketball (75179); Birmingham City F.C. -> association football (50643); Jacob Eason -> American football (34533); Indianapolis 500 -> motorsport (30423)
+  religion         Afghanistan -> Islam (683050); Muhammad -> Hanif (415010); Spain -> non-denominational (377325); Jesus -> Judaism (353596)
+  color            apple -> red (131912); White House -> white (91926); ruby -> pink (44045)
+
+S1 facts: within-relation Spearman of F1 = log10(1 + count_s) with correct: +0.1665 [+0.1150, +0.2167]
+median model output entropy (nats): correct 2.3870, incorrect 5.2920
+object's first token is top-1: 0.1632
+[18:37:14] written results/phaseA/a4f_facts_model.npz, results/phaseA/a4f_gate.json, results/phaseA/a4f_gate.log

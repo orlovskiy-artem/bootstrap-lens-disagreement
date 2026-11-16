@@ -1,0 +1,66 @@
+5c7bb3647ff62c24
+docstring sha256[:16]: a4_analysis 72181c84548b8fd2  a4_measure 206a909829eb8cbc  a4f_gate e25411af4a30b3e8
+a4_analysis.py whole-file sha256: 6195ddf0aa988f933fe8cf675b3f35c132a43198feeae3cc597f2be5dffcf24d
+inputs: results/phaseA/a4f_measures.npz, results/phaseA/a4f_facts_model.npz, results/phaseA/a4f_gate.json, defective S3 from results/phaseA/a4f.json
+
+STEP 1 — model quantities at the subject position
+[20:36:40] 1979 facts; EleutherAI/pythia-1.4b at fedc38a16eea3bd36a96b906d78d11d2ce18ed79; float32 forward, float64 log_softmax; threads 12
+[20:38:26] forward: 250/1979, 107s
+[20:40:08] forward: 500/1979, 208s
+[20:41:46] forward: 750/1979, 307s
+[20:43:29] forward: 1000/1979, 409s
+[20:45:06] forward: 1250/1979, 506s
+[20:46:41] forward: 1500/1979, 602s
+[20:48:19] forward: 1750/1979, 699s
+[20:49:44] forward pass done in 785s
+check (a) subject position == pos_index[1]: mismatches 0 of 1979
+check (b) final-position entropy vs fm['model_ent']: max |Δ| = 0.000e+00 nats (tol 0.001)
+check (c) subject-position entropy vs s_ce[1,l] - s_kl[1,l]: max |Δ| per layer 8: 5.744e-05, 12: 5.744e-05, 16: 5.744e-05, 20: 5.744e-05 (tol 0.001)
+checks (a), (b), (c): PASS
+written results/phaseA/a4f_s3_model.npz
+subject position: entropy mean 1.299 nats, top probability mean 0.756; final position (fm): entropy mean 4.633, top probability mean 0.206
+
+STEP 2 — S3 of a4_analysis.py: subject position, label `correct`, informative relations (8), facts used 949, correct 282; 1000 within-relation resamples, seed 0. * = interval excludes zero
+
+pooled within-relation rank correlation, subject vs final position: entropy +0.413, top probability +0.285
+
+REPRODUCTION CHECK — final-position model quantities: max |Δ| over rho and intervals vs results/phaseA/a4f.json S3 = 0.000e+00 (tol 1e-12); labels equal: True -> PASS
+
+S3 CORRECTED — subject position, covariates P with the SUBJECT-position model entropy and top probability
+layer                   U_epi             U_epi/U_tot                     D_h                     D_z              raw_spread
+    8  +0.017  [-0.048,+0.085]  +0.045  [-0.019,+0.113]  -0.063  [-0.124,+0.000]  -0.044  [-0.104,+0.019]  -0.042  [-0.103,+0.021]
+   12  -0.083* [-0.150,-0.022]  -0.072* [-0.135,-0.011]  -0.019  [-0.082,+0.046]  -0.092* [-0.155,-0.031]  +0.034  [-0.029,+0.096]
+   16  -0.042  [-0.110,+0.024]  -0.057  [-0.122,+0.007]  +0.101* [+0.036,+0.165]  -0.055  [-0.127,+0.012]  +0.139* [+0.077,+0.202]
+   20  -0.068  [-0.131,+0.001]  -0.079* [-0.137,-0.016]  -0.013  [-0.075,+0.049]  -0.140* [-0.199,-0.074]  +0.068* [+0.006,+0.133]
+  labels: U_epi: nothing; U_epi/U_tot: nothing; D_h: nothing; D_z: nothing; raw_spread: nothing
+
+S3 DEFECTIVE (as in results/phaseA/a4f.json) — subject position, covariates P with the FINAL-position model entropy and top probability
+layer                   U_epi             U_epi/U_tot                     D_h                     D_z              raw_spread
+    8  -0.019  [-0.084,+0.048]  +0.005  [-0.059,+0.072]  -0.078* [-0.144,-0.017]  -0.037  [-0.097,+0.027]  -0.058  [-0.121,+0.003]
+   12  -0.032  [-0.099,+0.032]  -0.024  [-0.090,+0.035]  -0.005  [-0.066,+0.060]  -0.057  [-0.118,+0.004]  +0.030  [-0.034,+0.095]
+   16  +0.009  [-0.053,+0.069]  -0.009  [-0.072,+0.056]  +0.038  [-0.029,+0.100]  -0.017  [-0.083,+0.048]  +0.040  [-0.020,+0.102]
+   20  -0.024  [-0.089,+0.042]  -0.043  [-0.101,+0.021]  -0.034  [-0.098,+0.030]  -0.096* [-0.160,-0.030]  +0.011  [-0.049,+0.077]
+  labels: U_epi: nothing; U_epi/U_tot: nothing; D_h: nothing; D_z: nothing; raw_spread: nothing
+
+measure        defective S3 label         corrected S3 label        
+U_epi          nothing                    nothing                   
+U_epi/U_tot    nothing                    nothing                   
+D_h            nothing                    nothing                   
+D_z            nothing                    nothing                   
+raw_spread     nothing                    nothing                   
+
+verdict() of a4_analysis on the corrected labels (DESCRIPTIVE — S3 is a secondary and has no registered verdict): NOTHING
+
+SECONDARY, DESCRIPTIVE — subject position, covariates P with BOTH positions' model entropy and top probability (final, then subject)
+layer                   U_epi             U_epi/U_tot                     D_h                     D_z              raw_spread
+    8  -0.017  [-0.083,+0.049]  +0.008  [-0.054,+0.075]  -0.078* [-0.143,-0.016]  -0.033  [-0.092,+0.029]  -0.060  [-0.123,+0.002]
+   12  -0.032  [-0.099,+0.033]  -0.026  [-0.089,+0.034]  -0.004  [-0.068,+0.058]  -0.057  [-0.118,+0.005]  +0.031  [-0.034,+0.092]
+   16  +0.010  [-0.051,+0.071]  -0.008  [-0.072,+0.058]  +0.041  [-0.027,+0.102]  -0.015  [-0.082,+0.048]  +0.045  [-0.015,+0.107]
+   20  -0.021  [-0.085,+0.046]  -0.040  [-0.097,+0.024]  -0.034  [-0.098,+0.030]  -0.096* [-0.162,-0.029]  +0.011  [-0.050,+0.079]
+  labels: U_epi: nothing; U_epi/U_tot: nothing; D_h: nothing; D_z: nothing; raw_spread: nothing
+
+READING (registered): every label "nothing": True. the subject position, with its own model quantities held fixed, shows no measure meeting the registered criterion; S3's earlier reading stands, now for the right reason
+The corrected S3 replaces the defective one in every document.
+
+runtime 788s
+written results/phaseA/a4f_s3_fix.json, results/phaseA/a4f_s3_fix.log

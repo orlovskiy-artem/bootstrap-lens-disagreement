@@ -1,0 +1,48 @@
+[11:52:35] script sha256 81d4b4a4e6c9f918
+[11:52:37] pairing: 1525 facts; statements of equal length for 96.2%, one token apart for 2.6%, largest gap 10; a fact serves as the other statement at most 14 times, 953 facts serve at least once
+[11:52:37]   told : The capital of Plaza is Guarenas. The capital of Plaza is
+[11:52:37]   other: The capital of Hood County is Granbury. The capital of Plaza is
+[11:52:37]   told : The screenwriter of The Running Man is Stephen King. The screenwriter of The Running Man is
+[11:52:37]   other: The screenwriter of Tom Jones is Henry Fielding. The screenwriter of The Running Man is
+[11:52:37]   told : The color of Rotherham United F.C. is red. The color of Rotherham United F.C. is
+[11:52:37]   other: The color of Coventry City F.C. is sky blue. The color of Rotherham United F.C. is
+Loading weights:   0%|          | 0/292 [00:00<?, ?it/s]Loading weights:  89%|████████▉ | 260/292 [00:00<00:00, 2559.31it/s]Loading weights: 100%|██████████| 292/292 [00:00<00:00, 2602.41it/s]
+[11:52:39] float64 decoder vs model head: max |Δ log p| = 1.8e-05
+[11:59:32] forward: 125/1525 facts, 413s
+[12:06:07] forward: 250/1525 facts, 809s
+[12:08:55] forward: 375/1525 facts, 977s
+[12:11:41] forward: 500/1525 facts, 1143s
+[12:14:26] forward: 625/1525 facts, 1307s
+[12:17:11] forward: 750/1525 facts, 1472s
+[12:19:56] forward: 875/1525 facts, 1637s
+[12:22:42] forward: 1000/1525 facts, 1804s
+[12:25:28] forward: 1125/1525 facts, 1970s
+[12:28:14] forward: 1250/1525 facts, 2135s
+[12:31:01] forward: 1375/1525 facts, 2302s
+[12:33:47] forward: 1500/1525 facts, 2469s
+[12:34:20] forward pass done: 3050 prompts in 2502s; continuation contains an accepted answer for 96.0% when told, 9.1% after another fact; sink at subject 0, at final 0; prompts of equal length for 96.2%
+[12:34:48] layer 0: 27s/layer, ~11 min left
+[12:35:16] layer 1: 28s/layer, ~10 min left
+[12:35:44] layer 2: 28s/layer, ~10 min left
+[12:36:12] layer 3: 28s/layer, ~9 min left
+[12:36:40] layer 4: 28s/layer, ~9 min left
+[12:37:07] layer 5: 28s/layer, ~8 min left
+[12:37:35] layer 6: 28s/layer, ~8 min left
+[12:38:03] layer 7: 28s/layer, ~7 min left
+[12:38:31] layer 8: 28s/layer, ~7 min left
+[12:38:58] layer 9: 28s/layer, ~6 min left
+[12:39:26] layer 10: 28s/layer, ~6 min left
+[12:39:54] layer 11: 28s/layer, ~6 min left
+[12:40:21] layer 12: 28s/layer, ~5 min left
+[12:40:49] layer 13: 28s/layer, ~5 min left
+[12:41:17] layer 14: 28s/layer, ~4 min left
+[12:41:44] layer 15: 28s/layer, ~4 min left
+[12:42:12] layer 16: 28s/layer, ~3 min left
+[12:42:40] layer 17: 28s/layer, ~3 min left
+[12:43:08] layer 18: 28s/layer, ~2 min left
+[12:43:36] layer 19: 28s/layer, ~2 min left
+[12:44:03] layer 20: 28s/layer, ~1 min left
+[12:44:31] layer 21: 28s/layer, ~1 min left
+[12:44:59] layer 22: 28s/layer, ~0 min left
+[12:45:27] layer 23: 28s/layer, ~0 min left
+[12:45:28] written results/phaseA/s5a_measures.npz

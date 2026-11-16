@@ -1,0 +1,52 @@
+=== Codex review, message 14, 2026-11-16 (session 01a1ca3c-5ae7-7093-894e-3e599f4fc465, gpt-6.1-sol) ===
+--- prompt ---
+Message 14. Two new pre-registered analyses in /home/artem/Developer/bayesian-lens, run 2026-11-16. Please review both adversarially, as before: (i) does the code implement its docstring (the spec, fixed before any code or run; hashes below) and import rather than re-implement what the spec says to import; (ii) any bug that could change a label; (iii) is my draft reading below the narrowest one the evidence supports. You may run the scripts (CPU only, `nice -n 10`, at most 4 threads: OMP_NUM_THREADS=4; `PYTHONPATH=src:experiments .venv/bin/python -B ...`; write any outputs to /tmp, not results/). Do not run a4f_s3_fix.py end to end (it loads a 1.4b model for 13 min); its analysis part can be checked from results/phaseA/a4f_s3_model.npz via its S3 class.
+
+1. experiments/a4f_s3_fix.py (docstring sha256[:16] 5c7bb3647ff62c24). Fixes the defect you found in message 13: A4f S3 (subject position) used final-position model entropy/top probability in covariates P. Outputs results/phaseA/a4f_s3_fix.{log,json}, a4f_s3_model.npz. Reported: checks (a) positions 0 mismatches, (b) 0.0, (c) 5.7e-05 nats; reproduction of the defective S3 to 0.0; corrected labels all "nothing"; descriptive verdict NOTHING. Cells with interval excluding zero: U_epi -0.083 (L12), U_epi/U_tot -0.072 (L12), -0.079 (L20), D_z -0.092 (L12), -0.140 (L20), D_h +0.101 (L16), raw_spread +0.139 (L16), +0.068 (L20).
+   Draft reading: "Corrected S3: no measure meets the registered criterion at the subject position with that position's model quantities held fixed; the earlier reading stands, now for the right reason. Isolated cells reach significance at single layers in both directions."
+
+2. experiments/a1_model_flag.py (docstring sha256[:16] 89ddc9a484e5719c). Open question 2 of the note: are the norm / disagreement at layer l usable as a frozen flag of pythia-410m's own top-1 error, Part R design of a1_norm_analysis.py. Outputs results/phaseA/a1_model_flag.{log,json}. Reported: M-i "not confirmed" (0/13 weak; G(0.20) +0.005 to +0.019, interval above zero at 8 layers), M-ii "adds nothing material", M-iii "nothing" (weak 1/13, layer 8). Late reference (model output entropy) R(0.20)/R(0)=0.796; share of it reached at L8->L20: BASE1 0.51->0.84, BASE1+norm 0.59->0.92. Raw norm as a ranker is worse than random (1.12-1.17). q=0.30: M-i weak 7/13 (secondary, no label). Descriptive: Spearman of predicted vs actual model entropy: BASE1 0.425->0.838, BASE1+norm 0.533->0.890, FULL1+norm 0.604->0.894.
+   Draft reading: "Open question 2, for the model's top-1 error at the registered criterion: not usable. The norm and the ensemble add at most about 2% relative error reduction over the translator's own confidence at 20% rejection, below the registered 2%/98% weak level everywhere. They do add to predicting the model's output entropy itself (Spearman +0.11 at layer 8, +0.05 at layer 20), so the information exists but does not convert into a material error flag beyond the translator's confidence. The q=0.30 weak pass of M-i at 7/13 is a secondary and does not change the label. One model, one lens, Pile text; no comparison with a trained error probe."
+
+Particular things to check: in a1_model_flag.py, a short per-layer function mirrors Part R's part_r_layer with E as target (part_r_layer is hard-wired to s_kl) — is it faithful (frozen fit on all a1_fresh positions, transform from fit data, kept sets, bootstrap of new documents)? Is model_ok aligned position-by-position with the features in both files? Is the late-reference share computed as specified? In a4f_s3_fix.py, the column order of covariates in the restated P (the reproduction check to 0.0 suggests yes).
+
+Reply with: verdict per script (implements spec / defects), any bug that changes a label, and the narrowed wording you would adopt for each reading.
+--- reply (verbatim) ---
+1. OK — a4f_s3_fix.py implements the correction faithfully; no label-changing defect found.
+
+The restated P has the original column order: K1, model entropy, model top probability, U_ale, leverage, estimate norm. Ranking, cubic expansion, bootstrap and label functions are imported as specified (experiments/a4f_s3_fix.py:150–167).
+
+Using S3 on the saved arrays, I reproduced both the defective and corrected tables exactly: maximum difference 0.0, including intervals. My entropy checks give 0.0 for the final position and 5.7438e−05 nats for the subject position. All corrected labels are “nothing.” I did not rerun model measurement.
+
+My recomputed examples:
+
+- D_z, layer 20: −0.13972 [−0.19905, −0.07420].
+- Raw spread, layer 16: +0.13871 [+0.07739, +0.20224].
+
+I would replace “now for the right reason” with “using the specified covariates”; the correction establishes specification compliance, not a mechanism. Also, “single layers” understates the repeated negative D_z and ratio associations.
+
+Narrowed wording:
+
+“Corrected S3 leaves every measure labelled ‘nothing’: none meets the registered three-of-four-layer criterion using subject-position model quantities. Eight of twenty pointwise intervals exclude zero, with associations in both directions. These intervals are not adjusted for multiple comparisons. The descriptive verdict remains NOTHING.”
+
+2. OK — a1_model_flag.py implements the statistical specification faithfully; no label-changing defect found.
+
+The per-layer wrapper correctly replaces s_kl with E while importing the training-only transform, design, fitting, prediction, kept-set selection, risk summaries, document bootstrap and labels (experiments/a1_model_flag.py:180–224). Model_ok shares the feature ordering in both measurement files; the loaders neither filter nor reorder positions before adding it.
+
+The complete rerun matched the saved JSON exactly. All three synthetic primary-label tests also produced their intended labels. The late-reference share uses the specified formula and paired document resamples. Parameters and transforms are frozen; coverage cutoffs are selected on the new scores, as specified for fixed coverage.
+
+One harmless logging deviation: the first line contains the prefixed hash list rather than the bare hash requested by the docstring (experiments/a1_model_flag.py:363–366).
+
+WRONG — the draft’s “below … everywhere” statement. My independent layer-8 calculations give:
+
+- Norm over BASE1: +1.823% [1.016%, 2.709%].
+- Ensemble beyond norm: +1.006% [0.244%, 1.730%].
+- Ensemble without norm: +2.880% [1.833%, 3.981%]—a weak pass.
+
+Thus the seven-layer rule fails, but not every individual layer. BASE1 also includes leverage and token frequency, so call it the specified baseline rather than confidence alone. The flags themselves reduce error; what fails is the required incremental gain.
+
+My late-reference ratio is 0.796341. BASE1/BASE1+norm reach 0.506/0.586 of its reduction at layer 8 and 0.839/0.918 at layer 20. This reference is not an attainable-performance ceiling.
+
+Narrowed wording:
+
+“At 20% rejection, neither addition meets the registered seven-layer incremental-gain rule. The norm gains 0.5–1.9%; ensemble gains beyond it are at most about 1%. Without the norm, the ensemble passes weakly only at layer 8. Separately fitted entropy predictions improve, but incremental error-flag gains remain small under this design. The secondary 30%-rejection result shows coverage dependence without changing the primary labels. This is one model, one ridge lens and Pile text, with no comparison against an error predictor trained directly on hidden states.”

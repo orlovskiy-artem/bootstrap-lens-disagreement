@@ -1,0 +1,446 @@
+Codex (gpt-6.1-sol) review, 2026-11-13. Continues the conversation saved in review_codex_2026-11-11.txt and review_codex_2026-11-12.txt (same session; these are its eighth and ninth messages). Questions and replies verbatim. The draft it read was the first version of docs/12-negative-methods-note.md; the file was rewritten afterwards with its corrections.
+
+================ EIGHTH MESSAGE (same conversation): review of the first draft of the negative/methods note ================
+Eighth message. You recommended twice that the negative/methods note be written. It is now drafted:
+
+  /home/artem/Developer/bayesian-lens/docs/12-negative-methods-note.md
+
+Please review it as a hostile but fair referee. Read-only; do not edit files. Sources of truth, in this order: the logs in /home/artem/Developer/bayesian-lens/results/phaseA/ (*.log, *.json, *.npz), the scripts in experiments/, then docs/00-research-log.md. Your own earlier reviews are in results/phaseA/review_codex_2026-11-11.txt and review_codex_2026-11-12.txt.
+
+What I want, in this order:
+
+a. NUMBERS. Check the numbers in the note against the logs (not against the research log alone). Give priority to: the two tables in section 3.3 and 3.4, the eight-row table in 3.6, the second-lens table in 3.6, both tables in 3.7, and every number in section 4. List each number that is wrong, misattributed (right number, wrong quantity, layer, position or control set), or that you could not find. Say explicitly which tables you verified in full and which you only sampled.
+
+b. LABELS. For every result marked "Registered", "Declared before the run" or "Exploratory" in the note, say whether that label is right according to the script docstrings and the log. In particular: section 3.2 (three bullets with three different statuses), 3.4 second run, 3.5, and the "Layers passing" column for the exploratory rows 4a and 4b.
+
+c. OVERSTATEMENT. Quote every sentence that claims more than the evidence supports, and give the replacement wording. Look hardest at: the title; the six summary bullets; "None supports it" in section 1; the closing paragraph of 3.4; "the norm was doing the work" in 4.3; "for all of every gain in the KL-trained lens" in 4.4; and section 4.2 (is "can therefore only rediscover output entropy" justified by a mean-calibration check plus |rho| <= 0.012?).
+
+d. UNDERSTATEMENT AND OMISSIONS. Is anything that survived presented too weakly, or left out, that a reader would need: for example the small positive cross-entropy effect of the ridge ensemble, the exploratory "higher on facts the model gets right" lead, or the lens-form side test? Is any caveat from your earlier reviews missing that belongs in section 5?
+
+e. SELF-CONTAINMENT. The reader is a researcher in interpretability or uncertainty estimation who has never seen this project. List every term, symbol or reference they could not resolve from the note alone, and every place where the logic skips a step.
+
+f. THE FOUR METHOD NOTES. For each of 4.1 to 4.4: is it stated in a form that is true beyond this lens, or only shown here? Which would you keep, which would you cut or merge, and is 4.5 worth keeping?
+
+g. One paragraph: is this note, with your corrections applied, fit to show to someone outside the project as a draft, given that the prior-art reads in section 7 are still owed?
+
+Be specific: section number, the sentence, the fix. Do not restate what is fine.
+
+---------------- Reply ----------------
+a. NUMBERS
+
+I verified every numerical cell in the §3.3 table, both §3.4 tables, the eight-row §3.6 table, its second-lens table, and both §3.7 tables against the saved JSON/logs. I independently calculated the §3.4 median ratios and §4.3 log decompositions from s5b_measures.npz. The rounded table entries match, subject to the quantity labels below.
+
+I checked the numerical statements in §4 individually. Outside those priorities, I sampled the setup and surrounding prose; I did not verify §7’s numerical descriptions of published training recipes.
+
+1. §3.3, line 166: “+0.08, interval −0.01 to +0.17.”
+
+This is a misattribution. Those endpoints are the minimum and maximum point correlations across layers, not a confidence interval. In s1_summary.json, the median is +0.081873; the layer range is −0.006424 to +0.165265.
+
+Replace with: “U_epi has median partial correlation +0.08 across layers; its point estimates range from −0.006 to +0.165. Its registered label is ‘weakly reversed’.”
+
+2. §4.1, line 361: “reversed with one (+0.08, −0.21).”
+
+Those numbers use the full K1 control set: subject-token count plus mean and minimum token log frequency. Length alone gives +0.066803 and −0.196585, rounding to +0.07 and −0.20.
+
+Replace “with one” with “with the subject-token control set”; retain the length-only numbers in the following bullet.
+
+3. §3.6 second-lens table and §3.7 cross-entropy table: “The norm.”
+
+These rows add both raw and centred estimate norms, BN versus B0. They do not report the raw norm alone. Likewise, “the ensemble beyond it” means beyond both norms.
+
+Rename the rows “Raw and centred estimate norms” and “Ensemble beyond both norms.” This matters numerically: KL-trained layer 8 gains 3.144% from both norms, versus 2.637% from the raw norm alone.
+
+4. §3.6, lines 276–277: “The decoded measures … −0.51 to −0.78.”
+
+The −0.78 endpoint belongs to D_h, which is not decoded through the unembedding. The three decoded measures span approximately −0.51 to −0.68. Their saved ranges are:
+
+- U_epi: −0.566 to −0.510.
+- U_epi/U_tot: −0.582 to −0.533.
+- D_z: −0.677 to −0.632.
+
+The corresponding range in §4.3 is correctly attributed.
+
+5. §2, lines 81–82: “3,906 windows … cut into 32 chunks.”
+
+There were 3,906 available windows, but fitting used 3,904: 32 chunks of 122 windows. The last two were discarded. The 1,989,662 retained fitting positions are consistent with this.
+
+Replace with: “3,906 windows were constructed; fitting used the first 3,904, divided into 32 chunks.”
+
+6. §3.6, lines 255–256: the pass condition is incomplete.
+
+From test 2 onward, the fuller flag must have retained-risk ratio ≤0.95 AND its upper confidence bound below 1. The latter condition is missing. “Adds nothing material” also has a different rule: enough upper confidence bounds below a 5% gain, rather than simply no strong passes.
+
+7. §3.5, lines 241–242: the numbers are correct, but the control set is unstated.
+
+The −0.07 to −0.14 and +0.28 to +0.41 comparisons hold cubic within-relation ranks of U_ale fixed. They do not include the leverage/token controls from the preceding bullet.
+
+Add “given cubic ranks of U_ale, within each prompt condition.”
+
+8. §6.4: “+0.52 to +0.65 against the bare prompt.”
+
+These are medians across layers for four different measures, given cubic U_ale control—not a layer range for one measure. Identify that explicitly.
+
+9. Two historical measurement claims have weaker retained provenance:
+
+- The 30–40-fold sink norms appear in src/bayeslens/stats.py’s documentation; I did not locate the underlying diagnostic measurements in a retained log.
+- The default infini-gram false-zero behaviour is documented in experiments/s1_facts.py:10–16; I did not locate retained request/response examples. The 26% approximate-count figure is independently supported: 395/1,525 = 25.90%.
+
+There are no other numerical discrepancies in the priority tables. For §4.3, my independently calculated denominator shares are 80.423% at subject/layer 17 and 48.514% at final/layer 17; the final/layer-10 numerator share is 94.582%.
+
+
+b. LABELS
+
+1. Summary bullets 1–2 and §3.1: “Registered” matches the S0 rules. However, the rules establish the specified correlation thresholds, not all the interpretations attached to them.
+
+2. Summary bullet 3 and §3.3: the controlled G2 test is registered. The explanation that length accounts for the reversal is exploratory: s1_analysis.py explicitly identifies the K1a/K1b split as added after inspecting results. The summary’s single “Registered” tag currently covers both.
+
+The co-occurrence analysis was declared secondary. Give it that status rather than allowing the section heading to imply it was the primary registered test.
+
+3. §3.2’s three bullets:
+
+- Negative loss association: registered.
+- Additional model-entropy control: secondary, explicitly “not pre-registered” in both script and log. The claim that it was declared before the run appears in the research log; the primary artifacts do not independently establish that timing. Preserve the distinction, but attribute the timing claim.
+- Association with model entropy and token-frequency adjustment: exploratory, as labelled.
+
+4. §3.4 first run: registered for the stated primary R2 test. Its layer-subrange interpretation is descriptive; the registered verdict remains NEITHER.
+
+5. §3.4 second run: the three endpoints and primary D_h signed-rank comparisons are registered. The median ratios in parentheses were not part of that registered statistic or reporting specification. Label them “additional descriptive ratios,” separately from the registered effects.
+
+The log’s selective “chain reproduces” reading also omitted other simultaneously applicable labels. Your note should not present that interpretive machinery as an unambiguous registered mechanistic conclusion.
+
+6. §3.5:
+
+- Original S0 KL association: registered.
+- Leverage follow-ups: appropriately exploratory, despite having thresholds written before those calculations.
+- The within-told failure at layers 14–17: exploratory; give that bullet an explicit label.
+
+7. §3.6: tests 1–3 and 5a–5c have the stated registered status. Tests 4a–4b are exploratory.
+
+Their 12/13 and 0/13 counts are correct applications of the earlier strong criterion. They are not registered passes or failures. Rename the column or footnote it: “Layers meeting the strong criterion; applied descriptively for exploratory rows.”
+
+Test 1 also reused the positions on which the association had already been discovered. A prewritten flag-analysis rule does not make it an independent confirmation.
+
+8. The second-lens analysis is registered. §3.7’s decomposition, oracle adjustment and new cross-entropy fits are exploratory. The test-1 cross-entropy analysis mentioned at the end came from exploratory a1_utility_sensitivity.py; it was not part of a1_utility.py’s registered targets.
+
+
+c. OVERSTATEMENT
+
+The principal problem is interpretation, not arithmetic.
+
+1. Title: “Disagreement among lens translators does not behave like the model’s epistemic uncertainty.”
+
+Replace with: “Bootstrap lens disagreement on Pythia-410m: limits of an epistemic interpretation.”
+
+The present title sounds like a general negative identification result. You tested specific operational predictions with an uninformative frequency proxy and confounded prompt manipulations.
+
+2. Summary: “The ensemble is a usable instrument.”
+
+And: “Its disagreement … is not a function of the entropy of the reading.”
+
+And §3.1: “It does not depend on which bootstrap is used.”
+
+Replace with: “U_epi passes the specified rank-degeneracy check against lens entropy and ranks positions similarly under the two bootstrap constructions tested.”
+
+Low Spearman correlation does not exclude a nonlinear functional relationship. Stability across two constructions does not establish general construction independence or uncertainty calibration.
+
+3. Summary: “On natural text the sign is the opposite of the epistemic one.”
+
+Replace with: “The natural-text association has the opposite sign to our registered loss-based prediction.”
+
+There is no universally mandated “epistemic sign” for this conditional correlation.
+
+4. Summary: “Without that control the test passes, because rare subjects are longer.”
+
+Replace with: “The uncontrolled criterion passes; exploratory adjustment for subject-token count reverses the association.”
+
+The data strongly identify sensitivity to length adjustment, not a causal explanation established by intervention.
+
+5. Summary: “It follows the prompt, not what the model knows.”
+
+And: “So does stating a false answer, and at depth so does a sentence that only mentions the subject.”
+
+Replace with: “Disagreement responds strongly to prompt structure: false supplied associations reproduce the pattern, and the chain condition reproduces the late fall without improving the measured retrieval outcome.”
+
+Chain does more than mention a string: it asserts an association in a different syntactic role and at a different distance from the question.
+
+6. Summary: “the norm of one translator’s estimate gives most of the gain, and the ensemble adds 1.0% to 2.7% beyond it.”
+
+Replace with: “For the frozen ridge flags, adding estimate norm to the fitted single-translator baseline captures much of the gain; disagreement adds a further 1.0–2.7%.”
+
+This is not the result for every construction, and the raw norm alone does not reproduce the fitted flag.
+
+7. Summary: “Much of every such gain is the model’s own entropy.”
+
+Replace with: “Higher retained model entropy accounts for much of the ridge norm’s KL gain and all nine KL-trained comparisons’ point-estimate gains; the residual ridge-ensemble gain is predominantly lower cross-entropy.”
+
+The current sentence contradicts your own decomposition of the residual ridge effect.
+
+8. §1: “U_epi is literally the lens’s uncertainty about how to read the model.”
+
+Replace with: “U_epi measures disagreement among the bootstrap-fitted translators; whether that disagreement is a calibrated measure of reading uncertainty is itself empirical.”
+
+Bootstrap dispersion is not automatically calibrated uncertainty, even about the lens.
+
+9. §1: “None supports it.”
+
+Replace with: “None of the three procedures meets the specified criterion for supporting the epistemic interpretation; the frequency test is uninformative by its check, and the prompt results are mixed.”
+
+10. §3.2: “with the model’s own output entropy held fixed as well, nothing is left.”
+
+Replace with: “Under the specified binned adjustment, the remaining partial rank correlations are small.”
+
+Do not turn small point estimates into conditional independence or an exact null. Some small correlations have intervals excluding zero.
+
+11. §3.2: “disagreement is higher where the model ends up confident.”
+
+Replace with: “The relative-entropy, state-spread and logit-spread measures are higher where model output entropy is lower.”
+
+Raw U_epi has a different depth-dependent pattern; its raw association becomes positive at later layers.
+
+12. §3.3: “No measure has the epistemic sign once the control is in.”
+
+Replace with: “No measure meets the registered negative-association criterion after adjustment.”
+
+For example, U_epi’s layer-13 point estimate is slightly negative. The result concerns the rule across layers.
+
+13. §3.4: “If disagreement measured what the model does not know, telling the model the answer should lower it.”
+
+Replace with: “We preregistered the operational prediction that supplying the answer would lower disagreement.”
+
+That prediction is a proposed test of the interpretation, not a theorem about model epistemic uncertainty.
+
+14. §3.4: “the model is no closer to the answer.”
+
+Replace with: “The chain condition does not improve the true-answer first-token top-1 rate.”
+
+This outcome does not identify everything the model represents or knows.
+
+15. §3.4: “An r near ±1 means that nearly every fact moves the same way.”
+
+Replace with: “An r near ±1 means that almost all absolute-difference rank mass has the same sign.”
+
+It is a rank-weighted statistic, not the proportion of facts moving in one direction.
+
+16. §3.4 closing paragraph: “the third row is the one that is not [compatible with some epistemic readings].”
+
+Replace with: “The chain result challenges the simple answer-knowledge reading, but role, recency and semantic-plausibility differences prevent a unique interpretation.”
+
+17. §3.4 closing sentence: “disagreement moves by about 20% in almost every fact under prompts that do not improve the model’s retrieval.”
+
+Replace with: “Several contrasts produce median D_h changes of roughly 20% and large signed-rank effects; the chain contrast does so without improving the measured retrieval rate.”
+
+A median magnitude plus signed-rank statistic does not establish a 20% change in nearly every fact.
+
+18. §3.6: “The two are nearly the same: their mean KL differs by less than 1% at every layer.”
+
+Replace with: “On the fresh positions, their mean KL errors differ by less than 1%, and their error rankings are nearly identical; this does not establish identical predictive distributions.”
+
+Similar scalar errors do not identify similar distributions.
+
+19. §3.6: “a second translator can stand in for the ensemble.”
+
+Replace with: “For the ridge target at these three endpoints, adding the KL translator’s summary features leaves little additional gain from ridge-ensemble disagreement.”
+
+Keep the exploratory status and directional asymmetry explicit.
+
+20. §3.7: “The second is not a better reading.”
+
+Replace with: “The second can lower KL without lowering cross-entropy.”
+
+A lower KL is a better approximation under the declared KL criterion. Cross-entropy is not an uncontested replacement definition of translation quality.
+
+21. §3.7: “the cross-entropy left gets worse in every comparison.”
+
+Replace with: “All nine point estimates of the incremental cross-entropy change are adverse; not all intervals exclude zero.”
+
+22. §3.7: “so this explains the gain and does not cancel it.”
+
+Replace with: “This shows little incremental gain beyond oracle entropy in the tested risk models; because that entropy is unavailable to the original flag, the adjustment does not erase its operational KL result.”
+
+This is statistical adjustment, not a causal explanation.
+
+23. §3.7: “The flags never see the model’s output entropy.”
+
+Replace with: “The original flags are not given model output entropy; the explicitly identified oracle analyses are.”
+
+24. §4.2 title: “The loss of a calibrated model cannot validate an internal uncertainty signal.”
+
+And the paragraph’s claims that entropy “carries what is predictable about its loss,” that the test “can therefore only rediscover output entropy,” and that validation “has to come” from the listed alternatives are unsupported.
+
+Replace the paragraph with:
+
+“Mean model loss and mean output entropy are close on these positions, an aggregate check that does not establish calibration. After the specified adjustment for lens and model entropy, these four measures have small partial rank correlations with observed token loss. Consequently, their unadjusted loss associations do not independently validate an epistemic interpretation.”
+
+Even ordinary probability calibration does not prove the proposed theorem. Two groups can receive the same 0.8 prediction while having true event rates 0.9 and 0.7: the pooled prediction is calibrated, but group identity predicts loss beyond the constant output entropy.
+
+25. §4.3: “the norm was doing the work: the norm alone reproduces the gain, and the spread alone adds nothing.”
+
+Replace with: “Adding estimate norm to the fitted baseline removes most of the disagreement increment. Raw spread adds little under this design, although small positive increments remain.”
+
+The latter are real: raw spread adds 0.856% [0.119, 1.668] at layer 19 and 1.285% [0.413, 2.222] at layer 20.
+
+26. §4.3: “The same holds for the prompt effect.”
+
+Replace with: “The denominator accounts for most of the subject-token fall, but approximately half of the final-token layer-17 fall.”
+
+The remaining half there is genuine raw-spread contraction.
+
+27. §4.3: “Measures decoded through the unembedding are not exempt.”
+
+Replace with: “The decoded measures also have strong conditional associations with estimate norm here; those associations do not establish a common denominator mechanism.”
+
+28. §4.4: “for all of every gain in the KL-trained lens.”
+
+Replace with: “For all nine examined KL-trained comparisons, the point-estimate cross-entropy change is adverse, so increased retained model entropy accounts arithmetically for the entire observed KL reduction and more.”
+
+Scope this to those original KL-trained flags and observed means.
+
+29. §5: “pythia-410m knows about 7% of the facts used.”
+
+Replace with: “An eight-token greedy continuation contains an accepted answer for 6.9% of these prompts.”
+
+Generation success under one protocol is not a census of latent knowledge.
+
+30. §5: “The KL-trained translator does not estimate the final state.”
+
+Replace with: “The KL-trained translator is not trained to reconstruct the final state and does not closely reproduce its Euclidean geometry here.”
+
+31. §2: “The hashes show that the files are the ones that ran.”
+
+Replace with: “Matching docstring hashes identify the recorded rule text; they do not authenticate the implementation or independently establish timing.”
+
+
+d. UNDERSTATEMENT AND OMISSIONS
+
+1. Put the surviving ridge cross-entropy effect in the summary. It is currently buried beneath the erroneous “every gain is entropy” message. At ridge layer 8, the cross-entropy-trained ensemble increment beyond norms is 1.175% [0.352, 1.987]; the combined increment over B0 is 2.083% [1.227, 3.030]. These are small positive results, not zero.
+
+2. Add the exploratory correctness lead, with its controls and limitations. In s1_summary.json, median correlations with accepted-answer generation given K1 are +0.103, +0.139 and +0.136 for the ratio, D_h and D_z. With K3, including lens and model entropy, they shrink to +0.060, +0.076 and +0.081. This is relevant counterevidence to a simple “higher disagreement means less knowledge” reading, but only an exploratory lead with 105 successful prompts.
+
+3. Report the direct told-versus-wrong D_h contrasts. Their registered rank-biserial effects are +0.22, +0.15 and +0.14 at the three endpoints, all labelled “truth matters.” False statements reproduce the broad pattern, but truth is not irrelevant under the experiment’s own criterion.
+
+4. Add the material prompt confounds to §5:
+   - “Other” elicits its supplied answer’s first token for 45.4% of facts.
+   - Chain changes syntactic role, recency and adjacency to the question.
+   - Equal token counts do not control those differences.
+   - One partner drawing does not establish robustness across pairings.
+
+5. Add that earlier document folds shared packed windows. Part X purges these windows; the earlier analyses did not. Also state that test 1’s hypothesis was developed using the same dataset later used for its cross-fitted utility analysis.
+
+6. Add a metric caveat: cross-entropy contains model entropy too, with the opposite sign. It is not an entropy-free gold standard for translation error. The decomposition diagnoses why a chosen objective improves; it does not invalidate KL as an approximation objective.
+
+7. The lens-form side test deserves one short exploratory setup sentence explaining the full-rank residual map choice. I located its table in the research log, but not a corresponding retained measurement log or standalone script. Do not promote it to an independently audited result until its provenance is supplied.
+
+8. Section 5 should distinguish bootstrap variability from a calibrated Bayesian posterior, and explicitly state that optimisation sensitivity remains unresolved for the KL ensemble. Section 6 mentions the latter, but readers should encounter it among the limitations.
+
+
+e. SELF-CONTAINMENT
+
+The following need definitions or an explicit connecting step:
+
+- §2: define h_0 as the embedding state, h_l after l blocks, and h_L=h_24 before final LayerNorm. Define “[h_l,1]” as adding an intercept.
+- §2: explain “logit lens”: decoding the intermediate state with no learned translator.
+- §2: specify the sink threshold and its scope. It uses a norm threshold at any intermediate block, not merely the currently read layer; the analysed population is therefore conditional on this exclusion.
+- §2: state which dataset supplies the reported U_epi medians.
+- D_z: specify that the 100 tokens are selected from the ensemble-mean distribution.
+- §3.2 versus §3.7: distinguish observed next-token NLL from cross-entropy against the model’s entire output distribution.
+- §3.3: explain within-relation ranking and pooling. “Spearman” alone does not reproduce these numbers.
+- §3.3: define “accepted answer,” the eight-token greedy decoding protocol, and the difference from canonical first-token top-1 accuracy.
+- §3.3/§4.1: distinguish entity counts in the Pile from token counts in the lens-fitting documents. Define the co-occurrence window: 1,000 tokens.
+- §3.4: identify “subject token” as the last token of the subject in the question, not its earlier prefix occurrence.
+- §3.4: connect the replication explicitly to S5a’s unadjusted endpoint effects, +0.98/−0.91/−0.98. The preceding table instead reports adjusted correlations.
+- §3.5: define leverage mathematically, or call it a regularised quadratic leverage score rather than simply a distance.
+- §3.6: write R(q), R(0) and G explicitly. Distinguish relative percentage reduction from percentage points of total mean error.
+- §3.6: specify five document folds, training-only empirical feature transforms, and which analyses transfer a frozen fit instead.
+- §3.6: give the strong, weak and exclusion-based label rules in a footnote. “A rule of two of three layers” does not explain “adds nothing material.”
+- §3.6/§3.7: define centred norm and state where both norms are included.
+- §4.3: state that the decomposition uses mean paired log ratios for told versus other. It is not a decomposition of the separately reported medians.
+- §5: define relative state error as ||estimate−h_L||/||h_L||.
+- §6: identify the +0.52–+0.65 figures as medians across layers for different measures under U_ale adjustment.
+- §7: give a complete PopQA citation and dataset reference.
+- §8: provide exact output filenames beside each result, rather than sending readers through dated research-log entries. “Outputs … under the names of the scripts” is not reliable for s0_summary.json and similar files.
+
+The phrases “the programme’s original plan” and “the fallback … named in advance” should either quote the actual criterion or be removed. An external reader should not need the project’s planning history to evaluate the result.
+
+
+f. THE METHOD NOTES
+
+4.1: Keep, but change the universal imperative to “Check sensitivity to subject-token length.” The demonstrated sign reversal is specific to this dataset and tokenizer; length adjustment is a general diagnostic, not an automatically correct causal adjustment.
+
+4.2: Cut as a standalone method note. Its claimed general result is false. Move the empirical oracle-entropy comparison into 4.4.
+
+4.3: Keep. Numerator/denominator ablations generalise to normalised signals. The claim that the denominator explains this signal’s mechanism does not. Qualify “give the baseline the denominator” by availability and cost; a future-state denominator would only be an oracle control.
+
+4.4: Keep. The arithmetic identity generalises whenever selection changes the distribution of target entropies. Preserve the distinction between decomposition, prediction and causal explanation; do not designate cross-entropy the uniquely valid error measure.
+
+4.5: Keep its absolute-baseline lesson, conditional on claiming practical usefulness over no rejection. It is more defensible as a general method note than 4.2. Move the correlated-layer and conditional-interval caveats to §5. You could retain four notes by promoting the first part of 4.5 and dropping the present 4.2.
+
+
+g. External-draft readiness
+
+With these corrections, yes—for private technical feedback as a clearly marked work-in-progress. The numerical record is largely sound, and the baseline and target-dependence results warrant discussion without further model runs. The present draft is not ready unchanged: it turns several bounded empirical failures into general epistemic conclusions, contains a false calibration argument, and suppresses some small positive effects. Completing the prior-art reads remains necessary before submission or any novelty claim, but need not prevent sharing a corrected draft with an outside researcher.
+================ NINTH MESSAGE (same conversation): bounded second pass on the revised note ================
+Ninth message. docs/12-negative-methods-note.md has been rewritten with your eighth-message corrections. I verified each factual point of yours against the logs before applying it (the layer range in 3.3, the 3,904 windows, both-norms rows, the decoded-measure range, the raw-spread gains at layers 19 and 20, the first run's unadjusted endpoints, the 5x sink rule, the 1,000-token co-occurrence window). Old 4.2 is cut as a standalone note and its empirical part moved into the new 4.3; the absolute-condition rule is now 4.4; title and summary are rewritten.
+
+Please do a bounded second pass on the file as it now stands. Read-only. I want only:
+
+1. Any correction from your eighth message that was not applied, or was applied wrongly. Quote the sentence.
+2. Any number or attribution that is wrong in text that is NEW in this version. New numerical statements include: the side test in section 2 (237 / 148 / 55.9 on 6,000 positions, layer 18); "1.99 million positions after exclusions"; "2.5%" top-token rate in 3.3; the correctness lead in 3.3 (+0.10/+0.14/+0.14, then +0.06/+0.08/+0.08, 105 prompts); the told-against-false row and the 45.4% in 3.4; "0.999 to 1.000" and the 242-of-884 windows with 0.5% and 0.8% in 3.6; "the raw norm alone 2.6%"; the reverse direction of the two-translator comparison (1.3/0.9/0.1 and 3.7% [0.7, 7.5]); "-0.25 to -0.46" and "1.01 to 1.07" in section 4; the label-rule descriptions in 3.6.
+3. At most ten remaining sentences that still claim more than the evidence supports, most serious first, each with replacement wording. If there are fewer than ten worth changing, give fewer.
+4. Is the description of your own review in section 8 ("Review of this note") accurate?
+
+Do not repeat points that are now fixed. Be brief.
+
+---------------- Reply ----------------
+1. Corrections still missing or applied inaccurately
+
+- §2, lines 116–117: “a position is excluded if its state norm exceeds 5 times the layer median at any layer.”
+
+  The code excludes position 0 unconditionally, and tests norms only at block outputs 1–23. Replace with: “Window position 0 is excluded; other positions are excluded if their norm exceeds five times the reference median at any block output before the final block.” See src/bayeslens/stats.py:55–64.
+
+- §6.4: “Why a longer subject raises disagreement at the last token.”
+
+  This still assumes the causal relation that §4.1 now correctly disclaims. Replace “raises” with “is associated with higher”.
+
+
+2. New numbers and attributions
+
+I found no wrong new point estimates. My checks reproduce 1,989,662 fitting positions, 38/1,525 = 2.492% first-token accuracy, 105 accepted continuations, KL-rank correlations 0.999384–0.999633, 242 shared windows, and purged gains of 0.519% and 0.808%. The other newly listed numerical statements match their saved sources.
+
+Four attribution/definition fixes remain:
+
+- §2 side test: 237/148/55.9 match the research log, but its sample size is recorded only as “6k.” Write “about 6,000,” rather than implying an independently verified exact count.
+- §3.4: “Each cell is … against the control” no longer covers the new final row. Replace with: “The first four rows compare each condition with the control; the last compares told with wrong.”
+- §3.5’s new leverage formula penalises the intercept as written. The implemented regulariser is λ diag(I_1024, 0), not λI.
+- §3.3’s rule ends “and U_ale must not.” Specify “U_ale must not track frequency in either direction,” matching the registered rule.
+
+The §3.6 label descriptions have the correct thresholds. For the three-layer case, make the precedence explicit: strong, otherwise weak, otherwise exclusion of 5%. Ridge meets both the weak and exclusion conditions; precedence determines its printed label.
+
+
+3. Remaining overstatement
+
+Only these three are worth changing in this bounded pass:
+
+- §3.4: “A model that accepts a false statement is, in its own terms, informed.”
+
+  Replace with: “Accepting a false supplied association could reduce the model’s subjective uncertainty, so falsity alone does not rule out every epistemic interpretation.”
+
+- §3.6: “The reverse does not hold.”
+
+  Replace with: “In the reverse comparison, a positive ensemble increment remains at KL-trained layer 8, with its material size unresolved.”
+
+  The interval supports a positive increment, not a conclusively substantial asymmetry.
+
+- §3.2: “U_epi in nats behaves differently, because it inherits the entropy of the reading.”
+
+  Replace with: “Raw U_epi has a different depth-dependent association: −0.27 at layer 8 and +0.51 at layer 20; its association is negative after adjustment for lens entropy.”
+
+  That reports the observed adjustment without asserting the explanation.
+
+
+4. Description of my review
+
+The description of the first pass and its coverage is accurate. These closing sentences need updating:
+
+“All are corrected in this version. The corrected version has not been reviewed again.”
+
+Replace with: “The draft was revised in response. A bounded second pass checked the application of those corrections and the new numerical statements; it identified several remaining qualifications and was not a full re-audit.”

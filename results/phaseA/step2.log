@@ -1,0 +1,73 @@
+[04:16:25] loading EleutherAI/pythia-410m on cpu
+Loading weights:   0%|          | 0/292 [00:00<?, ?it/s]Loading weights: 100%|██████████| 292/292 [00:00<00:00, 4584.71it/s]
+Using the latest cached version of the dataset since NeelNanda/pile-10k couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at /home/artem/.cache/huggingface/datasets/NeelNanda___pile-10k/default/0.0.0/127bfedcd5047750df5ccf3a12979a47bfa0bafa (last modified on Tue Jul  7 11:25:15 2026).
+[04:16:27] corpus: 1793 docs -> 3906 stats windows; held-out: 51 docs -> 128 eval windows
+[04:18:12] chunk 1/32: 62179 tokens, 95s/chunk, ~49 min left
+[04:20:11] chunk 2/32: 62170 tokens, 107s/chunk, ~54 min left
+[04:21:51] chunk 3/32: 62174 tokens, 105s/chunk, ~51 min left
+[04:23:31] chunk 4/32: 62163 tokens, 103s/chunk, ~48 min left
+[04:25:07] chunk 5/32: 62176 tokens, 102s/chunk, ~46 min left
+[04:26:44] chunk 6/32: 62185 tokens, 101s/chunk, ~44 min left
+[04:28:21] chunk 7/32: 62160 tokens, 101s/chunk, ~42 min left
+[04:29:57] chunk 8/32: 62169 tokens, 100s/chunk, ~40 min left
+[04:31:34] chunk 9/32: 62178 tokens, 100s/chunk, ~38 min left
+[04:33:10] chunk 10/32: 62178 tokens, 99s/chunk, ~36 min left
+[04:34:47] chunk 11/32: 62180 tokens, 99s/chunk, ~35 min left
+[04:36:23] chunk 12/32: 62191 tokens, 99s/chunk, ~33 min left
+[04:38:00] chunk 13/32: 62190 tokens, 99s/chunk, ~31 min left
+[04:39:36] chunk 14/32: 62171 tokens, 99s/chunk, ~30 min left
+[04:41:13] chunk 15/32: 62158 tokens, 98s/chunk, ~28 min left
+[04:42:49] chunk 16/32: 62191 tokens, 98s/chunk, ~26 min left
+[04:44:25] chunk 17/32: 62178 tokens, 98s/chunk, ~25 min left
+[04:46:01] chunk 18/32: 62196 tokens, 98s/chunk, ~23 min left
+[04:47:38] chunk 19/32: 62172 tokens, 98s/chunk, ~21 min left
+[04:49:14] chunk 20/32: 62173 tokens, 98s/chunk, ~20 min left
+[04:50:51] chunk 21/32: 62176 tokens, 98s/chunk, ~18 min left
+[04:52:28] chunk 22/32: 62180 tokens, 98s/chunk, ~16 min left
+[04:54:04] chunk 23/32: 62169 tokens, 98s/chunk, ~15 min left
+[04:55:41] chunk 24/32: 62188 tokens, 98s/chunk, ~13 min left
+[04:57:17] chunk 25/32: 62163 tokens, 98s/chunk, ~11 min left
+[04:58:53] chunk 26/32: 62165 tokens, 98s/chunk, ~10 min left
+[05:00:30] chunk 27/32: 62184 tokens, 98s/chunk, ~8 min left
+[05:02:06] chunk 28/32: 62182 tokens, 97s/chunk, ~6 min left
+[05:03:43] chunk 29/32: 62195 tokens, 97s/chunk, ~5 min left
+[05:05:19] chunk 30/32: 62189 tokens, 97s/chunk, ~3 min left
+[05:06:55] chunk 31/32: 62167 tokens, 97s/chunk, ~2 min left
+[05:08:32] chunk 32/32: 62172 tokens, 97s/chunk, ~0 min left
+[05:08:32] sink tokens dropped: 0.46%
+[05:08:49] ensemble saved: results/phaseA/lens_K16_m32_seed0.pt  (K=16, 32 of 32 chunks per member, ~1990k tokens each, fit 17s)
+[05:09:05] ensemble saved: results/phaseA/lens_K16_m2_seed0.pt  (K=16, 2 of 32 chunks per member, ~124k tokens each, fit 17s)
+[05:09:05] float32 chunk storage vs float64 total: relative difference in the lens ≤ 3.3e-06
+[05:12:18] G0 evaluated on 16384 held-out positions in 192s
+
+layer  ppl logit lens  ppl ridge lens  KL logit  KL ridge
+    0        893686.0         11209.5    11.373     6.977
+    1        116619.1          3131.6     9.335     5.709
+    2         72825.7          2739.4     8.852     5.564
+    3         52914.4          2016.8     8.534     5.254
+    4         27303.8          1309.0     7.880     4.838
+    5         16941.4          1015.5     7.403     4.572
+    6          6666.1           777.6     6.460     4.296
+    7          4771.8           595.4     6.135     4.027
+    8          4316.4           522.7     6.038     3.898
+    9          3228.8           424.5     5.749     3.689
+   10          2607.0           343.7     5.535     3.478
+   11          1865.9           246.8     5.204     3.148
+   12          1009.6           173.8     4.588     2.792
+   13           606.4           133.6     4.071     2.529
+   14           387.2            91.1     3.614     2.146
+   15           306.9            73.5     3.376     1.923
+   16           194.8            56.8     2.926     1.670
+   17           107.5            38.9     2.328     1.296
+   18            70.4            28.4     1.899     0.981
+   19            57.0            22.6     1.705     0.764
+   20            36.6            19.4     1.265     0.611
+   21            29.8            16.9     1.059     0.475
+   22            21.1            14.5     0.713     0.322
+   23            15.2            12.6     0.380     0.183
+   24         (model)            10.4
+
+G0 (a) ridge perplexity falls monotonically with depth: PASS
+G0 (b) ridge lens beats logit lens at every layer: PASS  (24/24 layers)
+[05:12:18] done

@@ -1,0 +1,55 @@
+Loading weights:   0%|          | 0/292 [00:00<?, ?it/s]Loading weights: 100%|██████████| 292/292 [00:00<00:00, 4966.75it/s]
+Using the latest cached version of the dataset since NeelNanda/pile-10k couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at /home/artem/.cache/huggingface/datasets/NeelNanda___pile-10k/default/0.0.0/127bfedcd5047750df5ccf3a12979a47bfa0bafa (last modified on Tue Jul  7 11:25:15 2026).
+[10:35:16] float64 decoder vs model head: max |Δ log p| = 4.2e-05
+[10:48:14] forward pass: 1024 windows, 49152 positions from 543 documents in 784s; sink positions excluded: 0.48%
+[10:48:37] model on these positions: perplexity 9.77, top-1 accuracy 0.536, mean entropy 2.291
+[10:54:26] main layer 0: 349s/layer, ~134 min left for this ensemble
+[11:00:15] main layer 1: 349s/layer, ~128 min left for this ensemble
+[11:06:05] main layer 2: 349s/layer, ~122 min left for this ensemble
+[11:11:54] main layer 3: 349s/layer, ~116 min left for this ensemble
+[11:17:44] main layer 4: 349s/layer, ~111 min left for this ensemble
+[11:23:33] main layer 5: 349s/layer, ~105 min left for this ensemble
+[11:29:22] main layer 6: 349s/layer, ~99 min left for this ensemble
+[11:35:11] main layer 7: 349s/layer, ~93 min left for this ensemble
+[11:40:59] main layer 8: 349s/layer, ~87 min left for this ensemble
+[11:46:45] main layer 9: 349s/layer, ~81 min left for this ensemble
+[11:52:32] main layer 10: 349s/layer, ~76 min left for this ensemble
+[11:58:19] main layer 11: 349s/layer, ~70 min left for this ensemble
+[12:04:05] main layer 12: 348s/layer, ~64 min left for this ensemble
+[12:09:52] main layer 13: 348s/layer, ~58 min left for this ensemble
+[12:15:38] main layer 14: 348s/layer, ~52 min left for this ensemble
+[12:21:24] main layer 15: 348s/layer, ~46 min left for this ensemble
+[12:27:11] main layer 16: 348s/layer, ~41 min left for this ensemble
+[12:32:57] main layer 17: 348s/layer, ~35 min left for this ensemble
+[12:38:43] main layer 18: 348s/layer, ~29 min left for this ensemble
+[12:44:30] main layer 19: 348s/layer, ~23 min left for this ensemble
+[12:50:16] main layer 20: 348s/layer, ~17 min left for this ensemble
+[12:56:02] main layer 21: 348s/layer, ~12 min left for this ensemble
+[13:01:48] main layer 22: 347s/layer, ~6 min left for this ensemble
+[13:07:35] main layer 23: 347s/layer, ~0 min left for this ensemble
+[13:09:01] alt layer 0: 86s/layer, ~33 min left for this ensemble
+[13:10:28] alt layer 1: 86s/layer, ~32 min left for this ensemble
+[13:11:54] alt layer 2: 86s/layer, ~30 min left for this ensemble
+[13:13:21] alt layer 3: 86s/layer, ~29 min left for this ensemble
+[13:14:47] alt layer 4: 86s/layer, ~27 min left for this ensemble
+[13:16:13] alt layer 5: 86s/layer, ~26 min left for this ensemble
+[13:17:40] alt layer 6: 86s/layer, ~24 min left for this ensemble
+[13:19:06] alt layer 7: 86s/layer, ~23 min left for this ensemble
+[13:20:33] alt layer 8: 86s/layer, ~22 min left for this ensemble
+[13:21:59] alt layer 9: 86s/layer, ~20 min left for this ensemble
+[13:23:26] alt layer 10: 86s/layer, ~19 min left for this ensemble
+[13:24:52] alt layer 11: 86s/layer, ~17 min left for this ensemble
+[13:26:18] alt layer 12: 86s/layer, ~16 min left for this ensemble
+[13:27:45] alt layer 13: 86s/layer, ~14 min left for this ensemble
+[13:29:11] alt layer 14: 86s/layer, ~13 min left for this ensemble
+[13:30:38] alt layer 15: 86s/layer, ~12 min left for this ensemble
+[13:32:04] alt layer 16: 86s/layer, ~10 min left for this ensemble
+[13:33:30] alt layer 17: 86s/layer, ~9 min left for this ensemble
+[13:34:57] alt layer 18: 86s/layer, ~7 min left for this ensemble
+[13:36:23] alt layer 19: 86s/layer, ~6 min left for this ensemble
+[13:37:50] alt layer 20: 86s/layer, ~4 min left for this ensemble
+[13:39:16] alt layer 21: 86s/layer, ~3 min left for this ensemble
+[13:40:43] alt layer 22: 86s/layer, ~1 min left for this ensemble
+[13:42:09] alt layer 23: 86s/layer, ~0 min left for this ensemble
+[13:42:13] written results/phaseA/s0_measures.npz

@@ -1,0 +1,35 @@
+[17:42:05] script sha256 974271d14e82e601
+Loading weights:   0%|          | 0/292 [00:00<?, ?it/s]Loading weights: 100%|██████████| 292/292 [00:00<00:00, 4340.38it/s]
+[17:42:07] float64 decoder vs model head: max |Δ log p| = 2.2e-05
+[17:45:35] forward: 250/1525 prompts, 208s
+[17:49:02] forward: 500/1525 prompts, 415s
+[17:52:30] forward: 750/1525 prompts, 624s
+[17:55:59] forward: 1000/1525 prompts, 832s
+[17:59:28] forward: 1250/1525 prompts, 1042s
+[18:02:57] forward: 1500/1525 prompts, 1251s
+[18:03:18] forward pass done: 1525 prompts in 1271s; continuation contains an accepted answer for 6.9%; object's first token is top-1 for 2.5%; sink at subject 0, at final 0
+[18:03:39] layer 0: 22s/layer, ~8 min left
+[18:04:01] layer 1: 22s/layer, ~8 min left
+[18:04:22] layer 2: 22s/layer, ~8 min left
+[18:04:44] layer 3: 22s/layer, ~7 min left
+[18:05:06] layer 4: 22s/layer, ~7 min left
+[18:05:27] layer 5: 22s/layer, ~6 min left
+[18:05:49] layer 6: 22s/layer, ~6 min left
+[18:06:10] layer 7: 22s/layer, ~6 min left
+[18:06:32] layer 8: 22s/layer, ~5 min left
+[18:06:53] layer 9: 22s/layer, ~5 min left
+[18:07:15] layer 10: 22s/layer, ~5 min left
+[18:07:36] layer 11: 22s/layer, ~4 min left
+[18:07:58] layer 12: 22s/layer, ~4 min left
+[18:08:20] layer 13: 22s/layer, ~4 min left
+[18:08:41] layer 14: 22s/layer, ~3 min left
+[18:09:03] layer 15: 22s/layer, ~3 min left
+[18:09:24] layer 16: 22s/layer, ~3 min left
+[18:09:46] layer 17: 22s/layer, ~2 min left
+[18:10:07] layer 18: 22s/layer, ~2 min left
+[18:10:29] layer 19: 22s/layer, ~1 min left
+[18:10:51] layer 20: 22s/layer, ~1 min left
+[18:11:12] layer 21: 22s/layer, ~1 min left
+[18:11:34] layer 22: 22s/layer, ~0 min left
+[18:11:55] layer 23: 22s/layer, ~0 min left
+[18:11:55] written results/phaseA/s1_measures.npz

@@ -1,0 +1,14 @@
+Loading weights:   0%|          | 0/292 [00:00<?, ?it/s]Loading weights: 100%|██████████| 292/292 [00:00<00:00, 5057.84it/s]
+Using the latest cached version of the dataset since NeelNanda/pile-10k couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at /home/artem/.cache/huggingface/datasets/NeelNanda___pile-10k/default/0.0.0/127bfedcd5047750df5ccf3a12979a47bfa0bafa (last modified on Tue Jul  7 11:25:15 2026).
+[11:49:50] 24 inverses in 5s (lam_rel 0.001, 32 chunks)
+[11:51:35] forward: 128/1024 windows, 105s
+[11:53:35] forward: 256/1024 windows, 225s
+[11:55:37] forward: 384/1024 windows, 347s
+[11:57:39] forward: 512/1024 windows, 469s
+[11:59:41] forward: 640/1024 windows, 591s
+[12:01:43] forward: 768/1024 windows, 713s
+[12:03:44] forward: 896/1024 windows, 835s
+[12:05:46] forward: 1024/1024 windows, 956s
+[12:05:46] forward pass done in 956s; model output entropy vs S0: max |Δ| = 4.0e-05 nats
+[12:05:46] written results/phaseA/s0_leverage.npz

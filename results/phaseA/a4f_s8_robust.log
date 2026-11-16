@@ -1,0 +1,48 @@
+673ac28bdbda39ed
+docstring sha256[:16]: a4_analysis 72181c84548b8fd2  a4f_gate e25411af4a30b3e8  a4f_s7_copy 1e72ad8854bb89bf
+inputs: results/phaseA/a4f_measures.npz, results/phaseA/a4f_facts_model.npz, results/phaseA/a4f_gate.json, primary results/phaseA/a4f.json, S7 results/phaseA/a4f_s7_copy.json
+
+S8 — facts whose accepted answers overlap an example object of their relation (whole words, either direction): 249 of 1979; dropped 249
+relation             n  flagged  of correct  n kept  corr kept
+capital            132        2           2     130         53  informative
+capital of         132        1           0     131         37  informative
+place of birth     132        0           0     132          9  
+country            132       49          35      83         40  informative
+author             132        0           0     132         13  informative
+director           132        0           0     132          6  
+producer           132        2           1     130          5  
+screenwriter       132        0           0     132          4  
+composer           132        2           0     130          2  
+father             132        4           0     128          2  
+mother             106        0           0     106          3  
+occupation         132       35           9      97          7  
+genre              132       27          17     105         11  informative
+sport              132       97          31      35         17  informative
+religion           132        8           2     124          5  
+color               25       22          10       3          0  
+informative relations, recomputed on the kept facts: 6: capital, capital of, country, author, genre, sport
+
+measure        primary label              S8 label                  
+U_epi          nothing                    nothing                   
+U_epi/U_tot    nothing                    nothing                   
+D_h            nothing                    nothing                   
+D_z            nothing                    nothing                   
+raw_spread     nothing                    nothing                   
+primary VERDICT: NOTHING;  S8 VERDICT: NOTHING
+
+S9 — leave one relation out (informative relations of the primary)
+  without capital          ( 132 facts dropped): VERDICT NOTHING                  U_epi: nothing; U_epi/U_tot: nothing; D_h: nothing; D_z: nothing; raw_spread: nothing
+  without capital of       ( 132 facts dropped): VERDICT NOTHING                  U_epi: nothing; U_epi/U_tot: nothing; D_h: nothing; D_z: nothing; raw_spread: nothing
+  without country          ( 132 facts dropped): VERDICT NOTHING                  U_epi: nothing; U_epi/U_tot: nothing; D_h: nothing; D_z: nothing; raw_spread: nothing
+  without author           ( 132 facts dropped): VERDICT NOTHING                  U_epi: nothing; U_epi/U_tot: nothing; D_h: nothing; D_z: nothing; raw_spread: nothing
+  without occupation       ( 132 facts dropped): VERDICT NOTHING                  U_epi: nothing; U_epi/U_tot: nothing; D_h: nothing; D_z: nothing; raw_spread: nothing
+  without genre            ( 132 facts dropped): VERDICT NOTHING                  U_epi: nothing; U_epi/U_tot: nothing; D_h: nothing; D_z: nothing; raw_spread: nothing
+  without sport            ( 132 facts dropped): VERDICT NOTHING                  U_epi: nothing; U_epi/U_tot: nothing; D_h: nothing; D_z: nothing; raw_spread: nothing
+  without color            (  25 facts dropped): VERDICT NOTHING                  U_epi: nothing; U_epi/U_tot: nothing; D_h: nothing; D_z: nothing; raw_spread: nothing
+
+verdicts: primary NOTHING; S7 NOTHING; S8 NOTHING; S9 capital: NOTHING, capital of: NOTHING, country: NOTHING, author: NOTHING, occupation: NOTHING, genre: NOTHING, sport: NOTHING, color: NOTHING
+READING (registered): primary verdict is robust
+  (S7 equal: shows only that the verdict does not rest on the flagged successes, not independence from copying)
+  A4 speaks for this model, this fact set and this one fixed set of demonstrations.
+
+written results/phaseA/a4f_s8_robust.json, results/phaseA/a4f_s8_robust.log

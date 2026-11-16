@@ -1,0 +1,142 @@
+{
+ "gate": "FAIL",
+ "model": "EleutherAI/pythia-1.4b",
+ "commit": "fedc38a16eea3bd36a96b906d78d11d2ce18ed79",
+ "docstring_sha256": "4e7ffc49db442b59",
+ "n": 1979,
+ "conditions": {
+  "a": {
+   "share_correct": 0.10106114199090449,
+   "passed": false
+  },
+  "b": {
+   "n_informative": 4,
+   "correct_in_informative": 169,
+   "passed": false
+  },
+  "c": {
+   "spearman_f2_correct": [
+    0.1601592287442349,
+    0.11526887659967494,
+    0.20174790571084952
+   ],
+   "passed": true
+  }
+ },
+ "informative_relations": [
+  "capital",
+  "capital of",
+  "sport",
+  "color"
+ ],
+ "per_relation": {
+  "capital": {
+   "n": 132,
+   "correct": 43,
+   "incorrect": 89,
+   "correct_sub": 43
+  },
+  "capital of": {
+   "n": 132,
+   "correct": 41,
+   "incorrect": 91,
+   "correct_sub": 41
+  },
+  "place of birth": {
+   "n": 132,
+   "correct": 4,
+   "incorrect": 128,
+   "correct_sub": 4
+  },
+  "country": {
+   "n": 132,
+   "correct": 9,
+   "incorrect": 123,
+   "correct_sub": 17
+  },
+  "author": {
+   "n": 132,
+   "correct": 2,
+   "incorrect": 130,
+   "correct_sub": 2
+  },
+  "director": {
+   "n": 132,
+   "correct": 0,
+   "incorrect": 132,
+   "correct_sub": 0
+  },
+  "producer": {
+   "n": 132,
+   "correct": 2,
+   "incorrect": 130,
+   "correct_sub": 2
+  },
+  "screenwriter": {
+   "n": 132,
+   "correct": 0,
+   "incorrect": 132,
+   "correct_sub": 0
+  },
+  "composer": {
+   "n": 132,
+   "correct": 0,
+   "incorrect": 132,
+   "correct_sub": 0
+  },
+  "father": {
+   "n": 132,
+   "correct": 0,
+   "incorrect": 132,
+   "correct_sub": 0
+  },
+  "mother": {
+   "n": 106,
+   "correct": 0,
+   "incorrect": 106,
+   "correct_sub": 0
+  },
+  "occupation": {
+   "n": 132,
+   "correct": 1,
+   "incorrect": 131,
+   "correct_sub": 1
+  },
+  "genre": {
+   "n": 132,
+   "correct": 4,
+   "incorrect": 128,
+   "correct_sub": 4
+  },
+  "sport": {
+   "n": 132,
+   "correct": 72,
+   "incorrect": 60,
+   "correct_sub": 72
+  },
+  "religion": {
+   "n": 132,
+   "correct": 9,
+   "incorrect": 123,
+   "correct_sub": 9
+  },
+  "color": {
+   "n": 25,
+   "correct": 13,
+   "incorrect": 12,
+   "correct_sub": 13
+  }
+ },
+ "descriptive": {
+  "correct_sub_share": 0.10510358767054068,
+  "s1_410m_substring_share": 0.069,
+  "spearman_f1_correct": [
+   0.09352908343282178,
+   0.04404591134226656,
+   0.13943061140361948
+  ],
+  "median_entropy_correct": 4.563739393060418,
+  "median_entropy_incorrect": 5.642967547650158
+ },
+ "limit": null
+}

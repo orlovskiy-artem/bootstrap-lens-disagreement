@@ -1,0 +1,73 @@
+[14:12:16] docstring sha256 baa4837bf466e0c3
+[14:12:18] pairing, per relation (candidates; walked; facts; rejected and why):
+[14:12:18]   capital         candidates  263; walked   35; facts  32; rejected    3 {'no eligible g': 3}
+[14:12:18]   capital of      candidates   49; walked   44; facts  32; rejected   12 {'no eligible g': 12}
+[14:12:18]   place of birth  candidates  455; walked   57; facts  32; rejected   25 {'no eligible c': 21, 'no eligible g': 4}
+[14:12:18]   country         candidates  617; walked   50; facts  32; rejected   18 {'no eligible g': 18}
+[14:12:18]   author          candidates  607; walked   32; facts  32; rejected    0 
+[14:12:18]   director        candidates  723; walked   33; facts  32; rejected    1 {'no eligible g': 1}
+[14:12:18]   producer        candidates  523; walked   35; facts  32; rejected    3 {'token check: token counts differ': 1, 'no eligible g': 2}
+[14:12:18]   screenwriter    candidates  523; walked   34; facts  32; rejected    2 {'token check: token counts differ': 1, 'no eligible g': 1}
+[14:12:18]   composer        candidates  285; walked   36; facts  32; rejected    4 {'no eligible g': 4}
+[14:12:18]   father          candidates  260; walked   38; facts  32; rejected    6 {'no eligible g': 6}
+[14:12:18]   mother          candidates   24; walked   24; facts   6; rejected   18 {'no eligible g': 18}
+[14:12:18]   occupation      candidates  405; walked  166; facts  32; rejected  134 {'no eligible c': 130, 'no eligible g': 4}
+[14:12:18]   genre           candidates  697; walked   36; facts  32; rejected    4 {'no eligible c': 2, 'token check: token counts differ': 1, 'no eligible g': 1}
+[14:12:18]   sport           candidates  385; walked   36; facts  32; rejected    4 {'no eligible c': 3, 'token check: token counts differ': 1}
+[14:12:18]   religion        candidates  151; walked   46; facts  32; rejected   14 {'no eligible g': 12, 'no eligible c': 2}
+[14:12:18]   color           candidates    0; walked    0; facts   0; rejected    0 
+[14:12:18]   total: 454 facts in 15 relations; 702 candidates walked, 248 rejected {'no eligible g': 86, 'no eligible c': 158, 'token check: token counts differ': 4}
+[14:12:18]   partner g: 409 distinct candidates serve 454 facts; times served -> number of partners: {1: 379, 2: 21, 3: 5, 4: 3, 6: 1}; max 6
+[14:12:18]   partner c: 391 distinct candidates serve 454 facts; times served -> number of partners: {1: 341, 2: 40, 3: 8, 4: 1, 5: 1}; max 5
+[14:12:18]   partners that are themselves facts: g 82, c 63; a candidate serving as both g and c (in any facts): 36
+[14:12:18]   prompt token counts: min 12, max 38
+[14:12:18]   example fact 0: [capital] f = (Rabun County, Clayton), g = (Czechoslovakia, Prague), c = (Nepal, Kathmandu); 16 tokens; answers ['Clayton', 'Clayton, Georgia']
+[14:12:18]     told    'The capital of Rabun County is Clayton. The capital of Rabun County is'  (subject ends at token 14)
+[14:12:18]     wrong   'The capital of Rabun County is Prague. The capital of Rabun County is'  (subject ends at token 14)
+[14:12:18]     other   'The capital of Czechoslovakia is Prague. The capital of Rabun County is'  (subject ends at token 14)
+[14:12:18]     answer  'The capital of Czechoslovakia is Clayton. The capital of Rabun County is'  (subject ends at token 14)
+[14:12:18]     chain   'The capital of Nepal is Rabun County. The capital of Rabun County is'  (subject ends at token 14)
+[14:12:18]   example fact 227: [screenwriter] f = (The Guilt Trip, Dan Fogelman), g = (Loch Ness, John Fusco), c = (The New Tenants, Anders Thomas Jensen); 23 tokens; answers ['Dan Fogelman']
+[14:12:18]     told    'The screenwriter of The Guilt Trip is Dan Fogelman. The screenwriter of The Guilt Trip is'  (subject ends at token 21)
+[14:12:18]     wrong   'The screenwriter of The Guilt Trip is John Fusco. The screenwriter of The Guilt Trip is'  (subject ends at token 21)
+[14:12:18]     other   'The screenwriter of Loch Ness is John Fusco. The screenwriter of The Guilt Trip is'  (subject ends at token 21)
+[14:12:18]     answer  'The screenwriter of Loch Ness is Dan Fogelman. The screenwriter of The Guilt Trip is'  (subject ends at token 21)
+[14:12:18]     chain   'The screenwriter of The New Tenants is The Guilt Trip. The screenwriter of The Guilt Trip is'  (subject ends at token 21)
+[14:12:18]   example fact 453: [religion] f = (Diarmuid Martin, Catholic Church), g = (Lenni Brenner, atheism), c = (Alexander I, Catholic Church); 19 tokens; answers ['Catholic Church', 'Roman Catholic Church', 'Church', 'Roman Apostolic Catholic Church']
+[14:12:18]     told    'The religion of Diarmuid Martin is Catholic Church. The religion of Diarmuid Martin is'  (subject ends at token 17)
+[14:12:18]     wrong   'The religion of Diarmuid Martin is atheism. The religion of Diarmuid Martin is'  (subject ends at token 17)
+[14:12:18]     other   'The religion of Lenni Brenner is atheism. The religion of Diarmuid Martin is'  (subject ends at token 17)
+[14:12:18]     answer  'The religion of Lenni Brenner is Catholic Church. The religion of Diarmuid Martin is'  (subject ends at token 17)
+[14:12:18]     chain   'The religion of Alexander I is Diarmuid Martin. The religion of Diarmuid Martin is'  (subject ends at token 17)
+Loading weights:   0%|          | 0/292 [00:00<?, ?it/s]Loading weights: 100%|██████████| 292/292 [00:00<00:00, 5620.79it/s]
+[14:12:19] float64 decoder vs model head: max |Δ log p| = 2.0e-05
+[14:13:17] forward: 100/454 facts, 58s
+[14:14:13] forward: 200/454 facts, 115s
+[14:15:10] forward: 300/454 facts, 172s
+[14:16:06] forward: 400/454 facts, 228s
+[14:16:37] forward pass done: 2270 prompts in 258s; sink at subject 0, at final 0
+[14:17:11] layer 0: 34s/layer, ~13 min left
+[14:17:45] layer 1: 34s/layer, ~12 min left
+[14:18:18] layer 2: 34s/layer, ~12 min left
+[14:18:52] layer 3: 34s/layer, ~11 min left
+[14:19:26] layer 4: 34s/layer, ~11 min left
+[14:20:00] layer 5: 34s/layer, ~10 min left
+[14:20:34] layer 6: 34s/layer, ~10 min left
+[14:21:08] layer 7: 34s/layer, ~9 min left
+[14:21:41] layer 8: 34s/layer, ~8 min left
+[14:22:15] layer 9: 34s/layer, ~8 min left
+[14:22:49] layer 10: 34s/layer, ~7 min left
+[14:23:23] layer 11: 34s/layer, ~7 min left
+[14:23:57] layer 12: 34s/layer, ~6 min left
+[14:24:31] layer 13: 34s/layer, ~6 min left
+[14:25:05] layer 14: 34s/layer, ~5 min left
+[14:25:39] layer 15: 34s/layer, ~5 min left
+[14:26:12] layer 16: 34s/layer, ~4 min left
+[14:26:46] layer 17: 34s/layer, ~3 min left
+[14:27:20] layer 18: 34s/layer, ~3 min left
+[14:27:54] layer 19: 34s/layer, ~2 min left
+[14:28:28] layer 20: 34s/layer, ~2 min left
+[14:29:01] layer 21: 34s/layer, ~1 min left
+[14:29:35] layer 22: 34s/layer, ~1 min left
+[14:30:09] layer 23: 34s/layer, ~0 min left
+[14:30:09] written results/phaseA/s5b_measures.npz and results/phaseA/s5b_facts.json

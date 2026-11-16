@@ -1,0 +1,630 @@
+{
+ "gate": "PASS",
+ "model": "EleutherAI/pythia-1.4b",
+ "commit": "fedc38a16eea3bd36a96b906d78d11d2ce18ed79",
+ "docstring_sha256": "e25411af4a30b3e8",
+ "n": 1979,
+ "conditions": {
+  "a": {
+   "share_correct": 0.16220313289540172,
+   "passed": true
+  },
+  "b": {
+   "n_informative": 8,
+   "correct_in_informative": 282,
+   "passed": true
+  },
+  "c": {
+   "spearman_f2_correct": [
+    0.2822806820864452,
+    0.23129774951184098,
+    0.326974059794742
+   ],
+   "passed": true
+  }
+ },
+ "informative_relations": [
+  "capital",
+  "capital of",
+  "country",
+  "author",
+  "occupation",
+  "genre",
+  "sport",
+  "color"
+ ],
+ "per_relation": {
+  "capital": {
+   "n": 132,
+   "correct": 55,
+   "incorrect": 77,
+   "correct_sub": 55,
+   "bare_correct": 43,
+   "bare_correct_sub": 43,
+   "copies": 2,
+   "majority_baseline": 0.015151515151515152
+  },
+  "capital of": {
+   "n": 132,
+   "correct": 37,
+   "incorrect": 95,
+   "correct_sub": 38,
+   "bare_correct": 41,
+   "bare_correct_sub": 41,
+   "copies": 0,
+   "majority_baseline": 0.022727272727272728
+  },
+  "place of birth": {
+   "n": 132,
+   "correct": 9,
+   "incorrect": 123,
+   "correct_sub": 9,
+   "bare_correct": 4,
+   "bare_correct_sub": 4,
+   "copies": 0,
+   "majority_baseline": 0.015151515151515152
+  },
+  "country": {
+   "n": 132,
+   "correct": 75,
+   "incorrect": 57,
+   "correct_sub": 81,
+   "bare_correct": 9,
+   "bare_correct_sub": 17,
+   "copies": 35,
+   "majority_baseline": 0.3333333333333333
+  },
+  "author": {
+   "n": 132,
+   "correct": 13,
+   "incorrect": 119,
+   "correct_sub": 13,
+   "bare_correct": 2,
+   "bare_correct_sub": 2,
+   "copies": 0,
+   "majority_baseline": 0.015151515151515152
+  },
+  "director": {
+   "n": 132,
+   "correct": 6,
+   "incorrect": 126,
+   "correct_sub": 6,
+   "bare_correct": 0,
+   "bare_correct_sub": 0,
+   "copies": 0,
+   "majority_baseline": 0.015151515151515152
+  },
+  "producer": {
+   "n": 132,
+   "correct": 6,
+   "incorrect": 126,
+   "correct_sub": 6,
+   "bare_correct": 2,
+   "bare_correct_sub": 2,
+   "copies": 1,
+   "majority_baseline": 0.015151515151515152
+  },
+  "screenwriter": {
+   "n": 132,
+   "correct": 4,
+   "incorrect": 128,
+   "correct_sub": 4,
+   "bare_correct": 0,
+   "bare_correct_sub": 0,
+   "copies": 0,
+   "majority_baseline": 0.022727272727272728
+  },
+  "composer": {
+   "n": 132,
+   "correct": 2,
+   "incorrect": 130,
+   "correct_sub": 2,
+   "bare_correct": 0,
+   "bare_correct_sub": 0,
+   "copies": 0,
+   "majority_baseline": 0.022727272727272728
+  },
+  "father": {
+   "n": 132,
+   "correct": 2,
+   "incorrect": 130,
+   "correct_sub": 2,
+   "bare_correct": 0,
+   "bare_correct_sub": 0,
+   "copies": 0,
+   "majority_baseline": 0.015151515151515152
+  },
+  "mother": {
+   "n": 106,
+   "correct": 3,
+   "incorrect": 103,
+   "correct_sub": 3,
+   "bare_correct": 0,
+   "bare_correct_sub": 0,
+   "copies": 0,
+   "majority_baseline": 0.018867924528301886
+  },
+  "occupation": {
+   "n": 132,
+   "correct": 16,
+   "incorrect": 116,
+   "correct_sub": 17,
+   "bare_correct": 1,
+   "bare_correct_sub": 1,
+   "copies": 3,
+   "majority_baseline": 0.17424242424242425
+  },
+  "genre": {
+   "n": 132,
+   "correct": 28,
+   "incorrect": 104,
+   "correct_sub": 28,
+   "bare_correct": 4,
+   "bare_correct_sub": 4,
+   "copies": 9,
+   "majority_baseline": 0.06818181818181818
+  },
+  "sport": {
+   "n": 132,
+   "correct": 48,
+   "incorrect": 84,
+   "correct_sub": 48,
+   "bare_correct": 72,
+   "bare_correct_sub": 72,
+   "copies": 16,
+   "majority_baseline": 0.6287878787878788
+  },
+  "religion": {
+   "n": 132,
+   "correct": 7,
+   "incorrect": 125,
+   "correct_sub": 7,
+   "bare_correct": 9,
+   "bare_correct_sub": 9,
+   "copies": 2,
+   "majority_baseline": 0.5227272727272727
+  },
+  "color": {
+   "n": 25,
+   "correct": 10,
+   "incorrect": 15,
+   "correct_sub": 10,
+   "bare_correct": 13,
+   "bare_correct_sub": 13,
+   "copies": 10,
+   "majority_baseline": 0.84
+  }
+ },
+ "examples": {
+  "capital": [
+   {
+    "id": 2266274,
+    "subj": "United States of America",
+    "obj": "Washington, D.C.",
+    "s_pop": 1629691
+   },
+   {
+    "id": 5015775,
+    "subj": "India",
+    "obj": "New Delhi",
+    "s_pop": 1301086
+   },
+   {
+    "id": 593981,
+    "subj": "United Kingdom",
+    "obj": "London",
+    "s_pop": 1066107
+   },
+   {
+    "id": 6333374,
+    "subj": "Taiwan",
+    "obj": "Taipei",
+    "s_pop": 978231
+   }
+  ],
+  "capital of": [
+   {
+    "id": 4925873,
+    "subj": "Los Angeles",
+    "obj": "Los Angeles County",
+    "s_pop": 379485
+   },
+   {
+    "id": 4607987,
+    "subj": "Dubai",
+    "obj": "Emirate of Dubai",
+    "s_pop": 264470
+   },
+   {
+    "id": 471851,
+    "subj": "Delhi",
+    "obj": "Tughlaq dynasty",
+    "s_pop": 219227
+   },
+   {
+    "id": 1198269,
+    "subj": "Toronto",
+    "obj": "Ontario",
+    "s_pop": 208499
+   }
+  ],
+  "place of birth": [
+   {
+    "id": 2065688,
+    "subj": "Batman",
+    "obj": "Gotham City",
+    "s_pop": 193508
+   },
+   {
+    "id": 5045805,
+    "subj": "Isaac",
+    "obj": "Canaan",
+    "s_pop": 43190
+   },
+   {
+    "id": 2622429,
+    "subj": "Babyface",
+    "obj": "Indianapolis",
+    "s_pop": 31327
+   },
+   {
+    "id": 6453369,
+    "subj": "Belly",
+    "obj": "Jenin",
+    "s_pop": 14138
+   }
+  ],
+  "country": [
+   {
+    "id": 6404382,
+    "subj": "Greek",
+    "obj": "Turkey",
+    "s_pop": 117605
+   },
+   {
+    "id": 6468445,
+    "subj": "USS Constitution",
+    "obj": "United States of America",
+    "s_pop": 94586
+   },
+   {
+    "id": 2819275,
+    "subj": "South China Sea",
+    "obj": "Malaysia",
+    "s_pop": 43175
+   },
+   {
+    "id": 1701001,
+    "subj": "Australian Labor Party",
+    "obj": "Australia",
+    "s_pop": 42258
+   }
+  ],
+  "author": [
+   {
+    "id": 2696170,
+    "subj": "Facebook",
+    "obj": "Chris Hughes",
+    "s_pop": 1551049
+   },
+   {
+    "id": 1683089,
+    "subj": "LinkedIn",
+    "obj": "Reid Hoffman",
+    "s_pop": 278148
+   },
+   {
+    "id": 6522266,
+    "subj": "Beloved",
+    "obj": "Toni Morrison",
+    "s_pop": 133630
+   },
+   {
+    "id": 4212451,
+    "subj": "Rent",
+    "obj": "Jonathan Larson",
+    "s_pop": 123783
+   }
+  ],
+  "director": [
+   {
+    "id": 1919215,
+    "subj": "Avatar",
+    "obj": "James Cameron",
+    "s_pop": 237293
+   },
+   {
+    "id": 1824118,
+    "subj": "Lost",
+    "obj": "J. J. Abrams",
+    "s_pop": 154447
+   },
+   {
+    "id": 1468151,
+    "subj": "Seven",
+    "obj": "David Fincher",
+    "s_pop": 136347
+   },
+   {
+    "id": 1565960,
+    "subj": "Alien",
+    "obj": "Ridley Scott",
+    "s_pop": 132756
+   }
+  ],
+  "producer": [
+   {
+    "id": 494409,
+    "subj": "Halloween",
+    "obj": "John Carpenter",
+    "s_pop": 1137224
+   },
+   {
+    "id": 3093779,
+    "subj": "Titanic",
+    "obj": "James Cameron",
+    "s_pop": 344637
+   },
+   {
+    "id": 383822,
+    "subj": "Gladiator",
+    "obj": "Ridley Scott",
+    "s_pop": 326466
+   },
+   {
+    "id": 6152248,
+    "subj": "Friends",
+    "obj": "Marta Kauffman",
+    "s_pop": 294790
+   }
+  ],
+  "screenwriter": [
+   {
+    "id": 1728083,
+    "subj": "Halloween",
+    "obj": "Debra Hill",
+    "s_pop": 933638
+   },
+   {
+    "id": 1824119,
+    "subj": "Lost",
+    "obj": "Elizabeth Sarnoff",
+    "s_pop": 154447
+   },
+   {
+    "id": 1468152,
+    "subj": "Seven",
+    "obj": "Andrew Kevin Walker",
+    "s_pop": 136347
+   },
+   {
+    "id": 1417211,
+    "subj": "Troy",
+    "obj": "David Benioff",
+    "s_pop": 118889
+   }
+  ],
+  "composer": [
+   {
+    "id": 1728085,
+    "subj": "Halloween",
+    "obj": "John Carpenter",
+    "s_pop": 933638
+   },
+   {
+    "id": 1488536,
+    "subj": "Hamilton",
+    "obj": "Lin-Manuel Miranda",
+    "s_pop": 254893
+   },
+   {
+    "id": 1824126,
+    "subj": "Lost",
+    "obj": "Michael Giacchino",
+    "s_pop": 154447
+   },
+   {
+    "id": 212479,
+    "subj": "Saw",
+    "obj": "Charlie Clouser",
+    "s_pop": 149597
+   }
+  ],
+  "father": [
+   {
+    "id": 2281512,
+    "subj": "Jesus",
+    "obj": "Joseph",
+    "s_pop": 353596
+   },
+   {
+    "id": 3026511,
+    "subj": "Krishna",
+    "obj": "Vasudeva",
+    "s_pop": 164554
+   },
+   {
+    "id": 321759,
+    "subj": "Charles II of England",
+    "obj": "Charles I of England",
+    "s_pop": 163843
+   },
+   {
+    "id": 556373,
+    "subj": "Nero",
+    "obj": "Gnaeus Domitius Ahenobarbus",
+    "s_pop": 147784
+   }
+  ],
+  "mother": [
+   {
+    "id": 3786129,
+    "subj": "Napoleon",
+    "obj": "Letizia Bonaparte",
+    "s_pop": 384540
+   },
+   {
+    "id": 2281514,
+    "subj": "Jesus",
+    "obj": "Virgin Mary",
+    "s_pop": 353596
+   },
+   {
+    "id": 293869,
+    "subj": "Cher",
+    "obj": "Georgia Holt",
+    "s_pop": 281641
+   },
+   {
+    "id": 3198580,
+    "subj": "Rekha",
+    "obj": "Pushpavalli",
+    "s_pop": 244093
+   }
+  ],
+  "occupation": [
+   {
+    "id": 6416076,
+    "subj": "Paul",
+    "obj": "missionary",
+    "s_pop": 135900
+   },
+   {
+    "id": 3042619,
+    "subj": "Rumi",
+    "obj": "poet",
+    "s_pop": 92800
+   },
+   {
+    "id": 2740658,
+    "subj": "Brigitte Bardot",
+    "obj": "actor",
+    "s_pop": 78912
+   },
+   {
+    "id": 276787,
+    "subj": "Scooter Braun",
+    "obj": "talent manager",
+    "s_pop": 66280
+   }
+  ],
+  "genre": [
+   {
+    "id": 5777300,
+    "subj": "Prince",
+    "obj": "rock music",
+    "s_pop": 380230
+   },
+   {
+    "id": 42744,
+    "subj": "Alien",
+    "obj": "horror film",
+    "s_pop": 273178
+   },
+   {
+    "id": 1919197,
+    "subj": "Avatar",
+    "obj": "science fiction film",
+    "s_pop": 237293
+   },
+   {
+    "id": 1824078,
+    "subj": "Lost",
+    "obj": "science fiction television series",
+    "s_pop": 154447
+   }
+  ],
+  "sport": [
+   {
+    "id": 1729733,
+    "subj": "Jason Kidd",
+    "obj": "basketball",
+    "s_pop": 75179
+   },
+   {
+    "id": 1505006,
+    "subj": "Birmingham City F.C.",
+    "obj": "association football",
+    "s_pop": 50643
+   },
+   {
+    "id": 1459024,
+    "subj": "Jacob Eason",
+    "obj": "American football",
+    "s_pop": 34533
+   },
+   {
+    "id": 6210701,
+    "subj": "Indianapolis 500",
+    "obj": "motorsport",
+    "s_pop": 30423
+   }
+  ],
+  "religion": [
+   {
+    "id": 6368178,
+    "subj": "Afghanistan",
+    "obj": "Islam",
+    "s_pop": 683050
+   },
+   {
+    "id": 6471074,
+    "subj": "Muhammad",
+    "obj": "Hanif",
+    "s_pop": 415010
+   },
+   {
+    "id": 2203360,
+    "subj": "Spain",
+    "obj": "non-denominational",
+    "s_pop": 377325
+   },
+   {
+    "id": 2281503,
+    "subj": "Jesus",
+    "obj": "Judaism",
+    "s_pop": 353596
+   }
+  ],
+  "color": [
+   {
+    "id": 6369351,
+    "subj": "apple",
+    "obj": "red",
+    "s_pop": 131912
+   },
+   {
+    "id": 2697463,
+    "subj": "White House",
+    "obj": "white",
+    "s_pop": 91926
+   },
+   {
+    "id": 3033691,
+    "subj": "ruby",
+    "obj": "pink",
+    "s_pop": 44045
+   }
+  ]
+ },
+ "descriptive": {
+  "correct_sub_share": 0.1662455785750379,
+  "bare_correct_share": 0.10106114199090449,
+  "bare_correct_sub_share": 0.10510358767054068,
+  "cross_table_bare_x_fewshot": {
+   "00": 1592,
+   "01": 187,
+   "10": 66,
+   "11": 134
+  },
+  "copy_share": 0.24299065420560748,
+  "spearman_f1_correct": [
+   0.1664975070821461,
+   0.11500640871514095,
+   0.21673636696858406
+  ],
+  "median_entropy_correct": 2.3869839334229557,
+  "median_entropy_incorrect": 5.292027909391661
+ },
+ "limit": null
+}

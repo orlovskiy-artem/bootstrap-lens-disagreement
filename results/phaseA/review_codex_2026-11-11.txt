@@ -1,0 +1,919 @@
+1. RISK — S5a establishes a response to the prompt manipulation, not specifically to knowledge.
+
+The strongest alternative is copying and interference: told repeats the entire question prefix and supplies its continuation; other introduces a competing subject–answer association. At the subject position, told also makes the following template tokens directly predictable from the first sentence.
+
+Both conditions repeat the relation template. The wording in docs/00-research-log.md:123–125 obscures this: what distinguishes told is repetition of the subject and complete prefix, not template repetition alone.
+
+A lens fitted on natural text can respond differently to these copying states without measuring the model’s epistemic uncertainty. Scalar leverage cannot rule out that distribution shift. The improved S5b in finding 12 is the decisive check; the existing arrays cannot separate these causes.
+
+2. RISK — “The fall is not explained by reading error” is too strong.
+
+The calculations in experiments/s5a_explore.py:63–73 are correct, but the interpretation at docs/00-research-log.md:98–105 overlooks that:
+
+KL(model || lens) = cross-entropy(model, lens) − entropy(model).
+
+Told sharply reduces the model’s entropy. Consequently, KL can increase while other measures of translation error improve.
+
+My independent calculations at the final position give these paired rank-biserial effects, told minus other:
+
+                         Layer 14   Layer 15   Layer 16   Layer 17
+  KL                      +0.6709    +0.7259    +0.6684    +0.5305
+  Cross-entropy           −0.4665    −0.4591    −0.5538    −0.6623
+  Relative state error    −0.8733    −0.7769    −0.7601    −0.8511
+
+At layer 17, median cross-entropy is 5.259 nats for told versus 6.568 for other. The ensemble is closer to the final hidden state and gives the model’s distribution better cross-entropy, despite higher KL.
+
+Controlling cubic ranks of U_ale and relative state error changes the D_h condition association from −0.3498 to +0.0037 at layer 14, and from −0.6169 to −0.4131 at layer 17. This is another descriptive control, not a causal explanation, but it directly weakens the broad reading-error exclusion.
+
+A defensible statement is: “The fall survives adjustment for scalar KL under the specified additive cubic model.”
+
+There is nevertheless evidence of an A1 transfer failure. At layer 17, within-relation D_h–KL partial correlation given cubic U_ale is −0.0743 within told, versus +0.3924 within other. A positive association on natural text does not transfer uniformly to these prompts.
+
+3. OK — All four requested point estimates reproduce.
+
+I used independent NumPy/SciPy code, without importing the analysis scripts: average ranks centred and divided by relation size, conditions pooled before ranking, least-squares residualization with an intercept, then Pearson correlation of residuals.
+
+  Final position, layer 10, D_h:   +0.7797563085
+  Final position, layer 17, D_h:   −0.6169091079
+  Subject position, layer 17, D_z: −0.6099262938
+  Natural text, layer 12, D_h versus main_lens_kl,
+    given cubic ranks of U_ale and leverage:
+                                  +0.3101113544
+
+These round exactly to the logged +0.78, −0.62, −0.61 and +0.31.
+
+Using linear rather than cubic controls on natural text gives +0.2848067276, a reduction of 0.025305. That is a different specification, not a reproduction discrepancy.
+
+The stored accuracy and median probability/entropy summaries also reproduce. All six script hashes match those recorded in the research log. Matching hashes establishes file identity, not independently timestamped preregistration.
+
+4. OK — The D_h sign reversal survives the cheap statistical-artifact checks.
+
+Independent final-position estimates:
+
+                                      Layer 10   Layer 14   Layer 17
+  Pooled within-relation ranks,
+    no entropy control                  +0.7563    −0.2681    −0.6350
+  Scripted cubic control                +0.7798    −0.3498    −0.6169
+  Linear entropy control                +0.7792    −0.3480    −0.6179
+  Separate cubic fit per relation        +0.7551    −0.3480    −0.6029
+  Ten entropy bins per relation          +0.7524    −0.3491    −0.5962
+  Equal prompt lengths, 1,467 facts       +0.7816    −0.3541    −0.6259
+  Equal prompt AND prefix-subject
+    token lengths, 607 facts             +0.7755    −0.3853    −0.6589
+
+All 16 relation-specific cubic estimates are positive at layer 10; 15 of 16 are negative at layers 14 and 17. Leaving out any one relation preserves all three signs.
+
+A regression that also removes fact-specific intercepts preserves the reversal. Thus pooled ranking and omission of fact intercepts affect magnitude, but do not manufacture this pattern.
+
+The most plausible remaining artifact is the copying/interference geometry in finding 1, including common translator bias. Prompt-length mismatch and the particular cubic control are substantially less plausible after these checks.
+
+5. RISK — “Held fixed” is descriptive adjustment, and some control claims overstate what was tested.
+
+Experiments/s5a_analysis.py:94–103 correctly implements an additive cubic of ranked entropy. This removes that fitted relationship; it does not compare identical-entropy states or identify a causal effect independent of entropy.
+
+Entropy, leverage, model entropy and KL all respond to the manipulation. Conditioning on them can remove mechanisms or induce associations. The unadjusted reversal makes a wholly control-induced flip unlikely, but the adjusted coefficient still has no automatic epistemic interpretation.
+
+Two reporting details matter:
+
+  • Adding model output entropy changes the secondary verdict to all four measures “fall,” whereas primary R2 has only two. “Changes little” at docs/00-research-log.md:78 understates this sensitivity. The fixed primary verdict remains NEITHER.
+
+  • The original scripts never jointly control all four quantities named at docs/00-research-log.md:120–121. R2+ent omits leverage and KL; exploratory E2b omits model entropy.
+
+I ran the missing joint adjustment. Final-position D_h remains +0.2158 at layer 10, −0.4300 at layer 14 and −0.4482 at layer 17. The descriptive pattern survives, although this does not resolve the causal issue.
+
+Also, experiments/s5a_analysis.py:194 supplies final-position model entropy to both read positions. At the subject position, that is a downstream answer-entropy control, not the model’s local next-token entropy.
+
+6. OK — PooledBootstrap and pooled ranking implement the stated rule.
+
+Experiments/s5a_analysis.py:40–47 correctly duplicates each fact’s bootstrap weight across its two condition rows. It preserves pairing; it does not treat 3,050 rows as independent facts.
+
+Experiments/s5a_analysis.py:84–87 correctly ranks over both conditions within each relation. Ranking separately by condition would remove the location shift being tested. With balanced conditions, the ranked condition scores are exactly +0.25 and −0.25, so unequal relation sizes do not distort condition coding.
+
+FactBootstrap.partial(), experiments/s1_analysis.py:82–104, refits the regression in each weighted resample while keeping ranks fixed. That matches the documented approximation.
+
+The rank-biserial implementation at experiments/s5a_analysis.py:49–56 also matches the declared fixed-rank procedure. It is not the usual bootstrap that recomputes absolute-difference ranks in every sample. I checked that distinction with 500 paired stratified resamples:
+
+  Layer 14 D_h interval, fixed ranks:    [−0.51793, −0.43287]
+  Layer 14 D_h interval, reranked:       [−0.51768, −0.43166]
+
+Differences were similarly negligible at layers 10 and 17. Reranking the R2 bootstrap also barely changed the three requested S5a intervals.
+
+One edge case: zero differences retain rank mass in the rank-biserial denominator, unlike the conventional discard-zero definition. There were no zero differences in the tested final-position D_h contrasts, so this does not explain the findings.
+
+7. OK — The leverage formula, S0 residualization and stored alignment check out.
+
+Experiments/s0_leverage.py:63–68 and experiments/s5a_measure.py:239–247 compute x̃ᵀ(X̃ᵀX̃ + R)⁻¹x̃, using the same relative ridge penalty and unpenalized intercept as src/bayeslens/lens/ensemble.py:29–39.
+
+Experiments/a1_leverage_s0.py:42–44 correctly residualizes against an intercept and separate cubic terms for each covariate. It does not include interactions, exactly as documented.
+
+I independently verified identical layers, window and pos arrays between the S0 files, both shaped 24 × 49,152. Leverage is finite throughout. The reconstruction code checks token and target IDs at experiments/s0_leverage.py:88–90; its logged maximum entropy discrepancy, also stored in the archive, is 0.0000401914 nats. These provide strong alignment evidence without rerunning the model.
+
+The natural-text result survives more flexible controls at layer 12:
+
+  Additive cubic:       +0.310111
+  Full cubic tensor:    +0.308601
+  Joint 10 × 10 bins:    +0.298549
+
+However, this leverage is a design-geometry baseline, not the bootstrap ensemble’s predictive covariance. It omits residual covariance, chunk heterogeneity, decoder geometry and D_h’s normalization. “Beyond leverage” therefore does not rule out a regression-estimation explanation for A1.
+
+8. RISK — Pair screening works literally, but “cannot give the answer away” exceeds its guarantees.
+
+Experiments/s5a_measure.py:110–134 implements the documented lexical exclusions and nearest total statement-length matching. Reconstructing all stored prompts found zero violations of the whole-word subject/answer exclusions, same-relation requirement or statement construction.
+
+Remaining differences and limitations are concrete:
+
+  • Matching total statement length does not match subject and object lengths separately. Only 40.5% of fillers have the same subject-token count.
+  • The first-token exclusion selects deliberately answer-dissimilar objects. Other is therefore a selected distractor, not a neutral absence-of-information condition.
+  • Exact subject strings do not cover subject aliases, semantic equivalence or indirect clues.
+  • Fillers are reused up to 14 times. The bootstrap conditions on this realized assignment; it does not measure sensitivity to choosing another filler seed.
+
+The whole-word change produced 21 accepted-answer substring matches inside filler words. Inspected examples involve short aliases such as “CA,” “ON” and “W”; these are not evidence of meaningful answer leakage.
+
+There is a small scoring problem at experiments/s5a_measure.py:219: accepted answers are matched as unrestricted substrings. Requiring whole-word matches changes accuracy from 96.00% to 95.80% for told and from 9.11% to 8.52% for other. The manipulation check remains decisive. Exact canonical first-token top-1 rates are 96.26% and 8.13%.
+
+9. RISK — Several additional S5a interpretations outrun the evidence.
+
+Docs/00-research-log.md:95–97 and :118–119 infer when the answer “arrives in the state” from when this particular lens decodes it. Information could be present earlier but inaccessible to that translator. The substantial answer-loss improvement at layer 12 also makes “arrival around layer 16” an imprecise description.
+
+“Three times the effects” compares rank associations from different observational and intervention designs. It establishes neither threefold uncertainty change nor threefold explanatory power.
+
+“Any preceding sentence raises disagreement” generalizes beyond the tested sampler of same-relation factual sentences. The result could reflect position, distractor interference, discourse structure or entity switching.
+
+Finally, positive disagreement–error correlation is not an error detector with demonstrated usefulness. No threshold, held-out risk reduction or false-negative rate has yet been established. Likewise, a lower average disagreement alongside higher average KL does not by itself show that a previously calibrated flag missed individual errors.
+
+The following six proposals are ranked by expected information per CPU-hour. The analyses need minutes; new forward passes should use roughly 200–300 facts, selected layers and minimal generation to fit comfortably within the recorded CPU setup.
+
+10. IDEA — Rank 1: Test whether A1 provides useful held-out error prediction.
+
+Question: Does disagreement improve decisions beyond entropy and leverage?
+Design: Split S0 by document, keeping windows together where practical. Fit a flexible entropy-plus-leverage baseline and the same model plus disagreement. Evaluate held-out KL prediction and mean KL after rejecting the highest-risk 10%, 20% and 30%.
+Meaning: Reproducible improvement establishes practical incremental value. Surviving partial correlation with negligible risk reduction leaves A1 as a descriptive association.
+
+11. IDEA — Rank 2: Measure A1’s transfer failure directly.
+
+Question: Does the error flag transfer from natural text to copying prompts?
+Design: Calibrate on S0, then evaluate unchanged on S1, told and other. Report KL, cross-entropy and e_h separately, with results by layer and condition. Use the existing archives; distinguish loss of ranking from a shift in the calibration intercept.
+Meaning: Preserved ranking with shifted intercept suggests recalibration. Collapsed or reversed ranking in told supports a substantive failure under contextual copying.
+
+12. IDEA — Rank 3: Run an improved S5b.
+
+Question: Is the fall driven by subject repetition, answer priming, copying a supplied association, or useful factual information?
+Design: On about 250 relation-balanced facts, compare correct repeated statements, same-subject wrong-answer statements, subject-only prefixes, answer-priming prefixes about another subject, correct paraphrases and irrelevant prefixes. Match token lengths within each critical comparison; measure probability of both the true and supplied answers. Fix layers 10, 14, 17 and 19 before running.
+Meaning: A subject-only fall supports repetition; answer-priming supports lexical activation; equal falls for correct and wrong supplied answers support copying/predictability. An additional effect of the correct association beyond those controls would strengthen an information-based interpretation.
+
+The proposed two-condition addition is useful but insufficient: “Guarenas is Plaza’s capital” still repeats the subject and answer, permitting copying. Its subject-only condition also changes length and syntax. Correct versus wrong supplied associations is the most valuable addition.
+
+13. IDEA — Rank 4: Separate prefix length from distractor interference.
+
+Question: Why does other raise disagreement relative to alone?
+Design: For about 200 facts, compare the current same-relation distractor with length-matched neutral text and a fact from a different relation. Hold query position fixed across these prefixed conditions; add a second prefix length on a smaller subset.
+Meaning: Similar increases across prefixes implicate position or generic context shift. A larger same-relation effect implicates competition between candidate answers or associations.
+
+14. IDEA — Rank 5: Audit the geometry hidden by D_h and D_z.
+
+Question: Is the contraction in ensemble variation or in its normalization?
+Design: Rerun about 200 paired facts at layers 10, 14 and 17, recording raw hidden-state spread, mean predicted-state norm and normalized D_h separately. Compute D_z on one shared token set per pair as well as each condition’s own top 100.
+Meaning: A disappearing reversal identifies normalization or token-set selection as the source. Persistent raw contraction establishes a stronger statement about translator agreement, while leaving knowledge versus copying unresolved.
+
+The relevant definitions are experiments/s0_measure.py:84–87 and :113–116.
+
+15. IDEA — Rank 6: Change the translator’s fitting distribution.
+
+Question: Is the S5a failure caused by fitting the translators on natural text?
+Design: At three selected layers, compare the current lens with a ridge ensemble fitted using contextual fact examples, retaining regularization from the original statistics. Split training and evaluation by subject and include both repeated and paraphrased prompts; use roughly 300 training and 200 evaluation facts.
+Meaning: Restored A1 ranking or a disappearing flip would implicate translator distribution mismatch. Persistence would make the phenomenon less specific to the current training corpus, although still not establish model epistemic uncertainty.
+
+16. RISK — A modest publishable claim is emerging; the epistemic claim is not supported.
+
+The strongest candidate is:
+
+“Bootstrap ridge-translator disagreement predicts some translation errors beyond lens entropy and design leverage on held-out natural text and factual prompts, but this relationship can fail in answer-copying contexts. Translator agreement therefore needs validation under contextual distribution shift.”
+
+The current evidence supports that direction. Publication strength depends most immediately on held-out utility in finding 10 and a controlled copying test in finding 12. Novelty remains unverified, as docs/11-artifacts.md explicitly records.
+
+No repository files were changed, and no language model or GPU was loaded.
+
+================ FOLLOW-UP (same conversation) ================
+Question sent:
+
+Follow-up from the analysis side. Same rules as before: read-only, CPU only, stay in this directory.
+
+1. I checked your finding 2 with my own code and agree. At the last prompt token, told minus other: KL is up (+0.53 to +0.73 at layers 14-17), cross-entropy is down (-0.46 to -0.66), relative state error e_h is down at every layer (-0.76 to -0.96). With e_h held fixed as well as U_ale, the D_h association with being told is 0.00, -0.12, -0.35, -0.41 at layers 14-17 and -0.08, +0.07, +0.19 at layers 18-20. I will correct the log: the fall at depth is largely accounted for by the lens's state estimate being closer when told, except at layers 16-17.
+
+2. A concern about that control. e_h is lower when told even at layer 0, where the lens's input is the embedding of the same token in both conditions, so the lens's estimate is identical and the whole difference comes from h_L: its norm, or its distance from the lens's generic prediction. e_h is normalised by the norm of h_L and D_h by the norm of the mean estimate (experiments/s0_measure.py:84-87). With the arrays on disk, where raw norms were not stored, is there any way to tell whether the e_h difference is a normalisation effect rather than a better estimate? Run it if there is. If there is not, say exactly which extra quantities the next run must store.
+
+3. Turn your improved S5b (your finding 12) into a concrete spec that can be fixed before the run:
+ (a) the exact prompt of each condition, written out for the fact "The capital of Plaza is" -> Guarenas, with "The capital of Hood County is" -> Granbury available as the other fact;
+ (b) at most three primary pairwise contrasts, and for each what these four accounts predict: knowledge of the correct fact; copying of any supplied association; subject repetition; answer priming;
+ (c) what to hold fixed and what to leave alone, given your point that lens entropy, leverage, KL and e_h all respond to the manipulation;
+ (d) number of facts and which layers.
+Keep part 3 under 500 words.
+
+---------------- Reply ----------------
+
+1. RISK — I would weaken the proposed log correction.
+
+“Largely accounted for by the estimate being closer” still implies more than the adjustment establishes. A safer correction is:
+
+“The association attenuates after adjustment for relative state error. This may reflect final-state geometry, including normalization, rather than improved translation. Substantial negative associations remain at layers 16–17.”
+
+The relevant definitions are experiments/s0_measure.py:84–87. Neither e_h nor D_h directly measures an unnormalized distance.
+
+2. OK — The stored arrays permit a normalization-free comparison against layer 0, but cannot recover absolute error.
+
+Write E_l,c = ||mean_estimate_l,c − h_L,c|| and R_c = ||h_L,c||. Then:
+
+  e_h,l,c = E_l,c / R_c
+
+For each fact, compute:
+
+  Q_l = (e_h,l,told / e_h,0,told)
+        / (e_h,l,other / e_h,0,other)
+
+      = (E_l,told / E_0,told) / (E_l,other / E_0,other).
+
+The final-state norms cancel exactly. Q_l below one means that the layer-l estimate improves more over its own embedding-only baseline when told.
+
+I computed this at the last prompt token:
+
+  Layer    Median Q_l    Facts with Q_l < 1
+    14       0.9343             71.2%
+    15       0.9447             65.8%
+    16       0.9521             63.5%
+    17       0.9131             72.9%
+    18       0.8972             75.1%
+    19       0.8917             76.5%
+    20       0.8524             82.5%
+
+Therefore, a denominator-only explanation across all layers is insufficient: the relative error profiles differ after cancelling that denominator.
+
+However, this does NOT establish E_l,told < E_l,other. E_0 itself changes because h_L changes. At layer 0, median e_h,told/e_h,other is 0.9071 despite identical predictions. Both an altered target norm and an altered target direction remain possible.
+
+I also tried triangle-inequality bounds using the common layer-0 prediction. They certify an absolute-error reduction for zero of the 1,525 facts at each of layers 14–20. The available bounds are too loose.
+
+3. RISK — Layer-0 error alone explains much of the apparent adjustment effect.
+
+I repeated the partial correlations, always controlling cubic within-relation ranks of U_ale, then additionally controlling either layer-0 e_h or the normalization-free E_l/E_0 ratio:
+
+  Layer    + layer-0 e_h    + E_l/E_0
+    14        +0.0048         −0.1591
+    15        −0.0670         −0.3078
+    16        −0.1303         −0.5351
+    17        −0.1494         −0.5790
+    18        +0.0265         −0.3456
+    19        +0.0366         −0.1882
+    20        +0.0433         −0.0504
+
+Layer-0 error has no condition-dependent translator input, yet adjusting for it removes more of the layer-16–17 association than adjusting for contemporaneous e_h does.
+
+This points toward final-state geometry relative to a generic prediction as an important shared correlate. It does not identify normalization as the cause: layer-0 e_h also depends on target direction, and it remains a post-manipulation quantity.
+
+4. IDEA — Store two additional norm streams at minimum.
+
+For every condition, fact and read position:
+
+  target_norm = ||h_L||
+
+For every condition, fact, read position and lens layer:
+
+  estimate_norm = ||mean_estimate_l||
+
+Together with the existing arrays, these recover:
+
+  Raw error E_l = e_h,l × target_norm
+  Raw ensemble spread S_l = D_h,l × estimate_norm
+  Cosine alignment =
+    (estimate_norm² + target_norm² − E_l²)
+    / (2 × estimate_norm × target_norm)
+
+These two streams are sufficient to separate the current numerators and denominators. For an auditable implementation, also store raw error, raw spread and cosine directly in float64 at experiments/s0_measure.py:84–87. No hidden-state vectors need to be saved.
+
+A smaller raw error at layer 0 would still mean that the target moved closer to an unchanged prediction. Report raw error alongside improvement over that baseline, rather than calling either one improved information extraction.
+
+5. IDEA — Concrete S5b specification, under 500 words.
+
+Use five conditions. Exact examples:
+
+C, correct associations:
+“The capital of Hood County is Granbury. The capital of Plaza is Guarenas. The capital of Plaza is”
+
+W, swapped associations:
+“The capital of Hood County is Guarenas. The capital of Plaza is Granbury. The capital of Plaza is”
+
+U, unlinked mentions:
+“Subjects mentioned: Hood County and Plaza. Names mentioned: Granbury and Guarenas. The capital of Plaza is”
+
+S, subject only:
+“This is about Plaza. The capital of Plaza is”
+
+P, answer only:
+“This is about Guarenas. The capital of Plaza is”
+
+C/W expose identical subjects and answers. Counterbalance their statement order within relation; independently counterbalance subject-list and answer-list order in U. Freeze these assignments before inference.
+
+Three primary contrasts, first condition minus second; “−” predicts lower disagreement:
+
+  Contrast   Correct-fact knowledge   Association copying   Subject repetition   Answer priming
+  C − W               −                      0                    0                   0
+  W − U               0                      −                    0                   0
+  S − P               0                      0                    −                   +
+
+These are predictions of pure operational accounts. Mixtures can cancel; confidently accepting a false statement is also compatible with low epistemic uncertainty.
+
+Primary endpoint: D_h at the final prompt token, layer 17. Use paired rank-biserial effects with 5,000 within-relation fact bootstraps and 98.33% intervals across the three contrasts. Require |effect| ≥ 0.10 and the interval to exclude zero. Report raw spread alongside D_h; a disagreement confined to normalization is a geometry result.
+
+Use 256 facts: 16 per relation, sampled with seed 1 from S1. Reuse the stored screened other-fact assignment. Read layers 0, 10, 14, 17 and 19; all other measures/layers and the subject position are secondary.
+
+Hold fixed the query, model, lens, decoding procedure and fact set. Measure canonical true- and supplied-answer probabilities; confirm that W actually increases probability of its supplied wrong answer. Avoid generation except on a fixed diagnostic subset.
+
+Do not control entropy, leverage, KL or e_h in the primary analysis: estimate total prompt effects. Report them as outcomes and use controls only for labelled sensitivity analyses.
+
+C/W provides the cleanest contrast. W/U changes syntax and template repetition; S/P can change token length. Freeze token counts before inference and report length-adjusted sensitivities. Those two contrasts are mechanism probes, not definitive isolation of copying or repetition.
+
+================ THIRD MESSAGE (same conversation): review of a1_utility ================
+Question sent:
+
+Third message, same rules as before: read-only, CPU only, stay in this directory, small numpy computations on the stored .npz files are fine.
+
+Your idea 10 (held-out usefulness of A1) and idea 11 (transfer) have been run. The division of labour: the analysis side wrote the specification and the rule as the docstring of experiments/a1_utility.py before anything was computed (its hash is printed as the first line of the log); a separate implementer wrote the code below the docstring and ran it; you are the reviewer.
+
+Read: experiments/a1_utility.py (docstring = spec and rule; code below it), results/phaseA/a1_utility.log, and results/phaseA/a1_utility.json if you need per-layer intervals.
+
+PART 1 - check the implementation against the spec. Does the code do exactly what the docstring says (folds by document, feature transform fitted on training folds only, design matrix, kept sets and tie-break, selective risk, document and fact bootstraps with kept sets held fixed, the rule and labels, the five asserted checks)? Recompute with your own code at least: natural text, target T1, layer 12 and layer 19: R(0.20)/R(0) for BASE and FULL and the gain G (log: 0.934, 0.862, +0.077 and 0.805, 0.740, +0.080); and one transfer cell, told/final layer 14 (log: 1.060, 1.006, +0.051). Report any leakage between training and test positions.
+
+PART 2 - criticise the specification itself, which the analysis side wrote. In particular:
+ a. Is BASE a fair and strong enough baseline for "what you would have without the ensemble"? Name any cheap quantity available at layer l that is missing, and if it is on disk (for example the position index `pos` in s0_measures.npz, or U_tot) test whether adding it to BASE removes the gain at layers 12 and 19.
+ b. The transfer rule labels on G, the gain of FULL' over BASE'. In told/final the label is "weakly", but R_FULL'(0.20)/R(0) is about 1.0 at most layers, i.e. the flag removes nothing and only beats a baseline that is worse than no flag. Is the label misleading, and what should the rule have been?
+ c. T1 is KL(model || lens). Given your earlier point that KL = cross-entropy - H(model), is the natural-text gain in part a prediction of the model's own entropy rather than of translation error? Test it if the arrays allow (model_ent is stored per position in s0_measures.npz): for example the same selective-risk gain with cross-entropy as the target, at layers 12 and 19.
+ d. Anything else in the design that could inflate or deflate G.
+
+PART 3 - here is the analysis side's draft reading. Say which sentences go beyond the evidence.
+ 1. On held-out natural text the flag is "useful" by the fixed rule: adding disagreement to the baseline leaves 6% to 8% less lens error among the kept positions at 20% rejection, at all 13 layers, and closes 20% to 26% of the gap between the baseline and the oracle.
+ 2. The size is modest: at layer 12, rejecting 20% leaves 93.4% of the mean error with the baseline, 86.2% with disagreement added, 63.6% with the oracle.
+ 3. It gives nothing for top-1 agreement between lens and model (gain +0.002 to +0.010).
+ 4. D_h alone on top of the baseline gets nearly all of the gain, and it needs no unembedding.
+ 5. U_epi used raw, with no fitting, beats the whole fitted baseline at every layer 8 to 20.
+ 6. Transfer: the flag carries over to the bare fact prompts and to prompts that follow another fact; where the model is told the answer it does not carry over at the subject token and removes essentially nothing at the last token through layer 17.
+
+PART 4 - given all of today's results, what would you do next, in order, and which of them would you drop? One paragraph, then your updated one-sentence view of the strongest claim that could be defended.
+
+Format as before: numbered findings, tagged BUG, RISK, OK or IDEA, with the numbers you computed.
+
+---------------- Reply ----------------
+
+1. RISK — BASE is incomplete, and it is not a “without the ensemble” baseline.
+
+Experiments/a1_utility.py:24–27 specifies ensemble-mean member entropy and ensemble predictive p_max. Both already require ensemble decoding; see experiments/s0_measure.py:97–101 and :118. A genuine comparison against one translator would need that translator’s entropy, maximum probability and margin, which these archives do not contain.
+
+Two available omissions are position and U_tot. I added each to both BASE and FULL, using the specified training-only transforms, interactions and document folds:
+
+  Features added       Layer 12 G       Layer 19 G
+  None                  +0.076616        +0.080189
+  pos                   +0.078150        +0.080054
+  U_tot                 +0.042992        +0.035569
+  pos and U_tot         +0.041882        +0.035111
+
+For U_tot alone, the document-bootstrap intervals are:
+
+  Layer 12: [+0.032278, +0.056315]
+  Layer 19: [+0.026365, +0.047170]
+
+Position does not explain the gain. Predictive entropy removes roughly half, although a positive residual remains. The strengthened comparison fails the 5% point threshold at these two layers; I have not recomputed its label across all 13.
+
+U_tot is effectively free once the current ensemble quantities exist. It is an important same-ensemble baseline, although it still does not supply the missing single-translator comparison.
+
+2. RISK — The benefit is strongly target-dependent, but “only predicting model entropy” would also overstate the evidence.
+
+I refitted BASE and FULL with cross-entropy, KL + model_ent, as the target:
+
+  Layer   BASE R/R0   FULL R/R0      G             95% document interval
+    12     0.911202     0.895685    +0.017029     [+0.008654, +0.028175]
+    19     0.809341     0.807877    +0.001809     [−0.004742, +0.006301]
+
+The 7.7–8.0% KL gain becomes 1.7% and 0.18%. Adding pos and U_tot leaves cross-entropy gains of 1.54% and 0.24%.
+
+Evaluating the original KL-trained flags against cross-entropy gives another useful distinction:
+
+  Layer 12: cross-entropy gain +3.04%.
+  Layer 19: cross-entropy gain −1.30%.
+
+At layer 19, BASE’s kept positions have mean cross-entropy 2.789674 and mean model entropy 2.168059. FULL’s have 2.825914 and 2.254146. Cross-entropy gets worse; the larger model-entropy subtraction produces the KL improvement.
+
+However, disagreement contains information beyond entropy composition. Using the unchanged KL-trained scores but rejecting within 50 narrow model-entropy bins gives KL gains of +0.080824 and +0.085977 at layers 12 and 19. Corresponding cross-entropy gains are +0.042501 and +0.018529, with nearly identical retained mean entropy between rankers.
+
+That last check uses final-model entropy and is diagnostic, not deployable. It rules out a simple “all signal is entropy” explanation. KL remains a legitimate distributional approximation error; cross-entropy includes irreducible model entropy and is not an interchangeable error target.
+
+3. RISK — The transfer label measures incremental improvement, not useful transfer.
+
+Experiments/a1_utility.py:86–90 faithfully defines the label using G alone. That permits “weakly transfers” when FULL merely improves on a harmful baseline.
+
+For told/final layer 14, I reproduce:
+
+  BASE′ R/R0: 1.060139
+  FULL′ R/R0: 1.005756
+  G:          +0.051299
+
+FULL′ leaves slightly more error than no rejection. Its R/R0 interval is [0.991122, 1.019294], and its score–error Spearman is −0.098661. “Weakly transfers” is misleading as an operational claim.
+
+The rule should require both conditions at the same seven or more layers:
+
+  Incremental benefit: G ≥ 0.05, with its interval above zero.
+  Absolute benefit: FULL′ R/R0 ≤ 0.95, with its interval below one.
+
+Use analogous 0.02 thresholds for “weakly,” and report absolute harm separately from harm relative to BASE′.
+
+Applied retrospectively as a sensitivity analysis, the joint strong/weak passing-layer counts are:
+
+  alone/subject: 8 / 13
+  alone/final:   8 / 9
+  told/subject:  4 / 6
+  told/final:    1 / 3
+  other/subject: 5 / 8
+  other/final:   6 / 11
+
+Thus told/final would receive neither transfer label. Other/final would be weak rather than strong under this particular replacement rule.
+
+4. OK — The requested independent reproductions match.
+
+I reconstructed the folds, empirical-CDF transforms, polynomial/interactions design and least-squares predictions without importing the implementation.
+
+  Dataset / layer          BASE R/R0    FULL R/R0       G
+  Natural T1 / 12           0.933627     0.862097     +0.076616
+  Natural T1 / 19           0.804605     0.740084     +0.080189
+  told/final T1 / 14        1.060139     1.005756     +0.051299
+
+Natural-text mean retained KL, in nats:
+
+  Layer 12: BASE 2.541656; FULL 2.346924.
+  Layer 19: BASE 0.621614; FULL 0.571767.
+
+The independently recomputed original G intervals also match:
+
+  Layer 12: [+0.051207, +0.111715]
+  Layer 19: [+0.063922, +0.100257]
+
+The docstring hash is 91e744c63c54a858, matching the log. This verifies document identity, not independently timestamped provenance.
+
+5. OK — The main implementation follows the specification.
+
+The relevant checks are:
+
+  • Document folds: experiments/a1_utility.py:278–284 implements exactly the specified permutation and modulo assignment. No document appears in both a position’s training and test sets.
+
+  • Transform: :155–158 and :176–189 use training values only, including the specified “≤” treatment of ties. Token counts come from the separate lens-fitting corpus.
+
+  • Design: :161–169 includes the intercept, three powers per feature and every pairwise product. BASE has 19 columns; FULL has 53.
+
+  • Selection: :194–200 keeps N − round(qN), sorting stably by archive row index for ties. At q = 0.20, this retains 39,322 natural-text positions and 1,220 facts.
+
+  • Risk/bootstrap: :214–224 and :242–273 recompute weighted means and paired gains with the kept sets fixed. Documents and within-relation facts are resampled as specified.
+
+  • Transfer: :417–447 fits on all natural text, drops token count, and retains the natural-text transform.
+
+  • Labels: :352–367 implements the stated thresholds and precedence.
+
+All five required assertions are present. Independently checking the saved results gives zero oracle violations, maximum random-ranker deviation 0.004991, and minimum nested training-R² improvement 0.011347.
+
+I found no direct target leakage or test-fitted feature transformation.
+
+6. RISK — Document separation still permits shared input contexts, but purging them does not explain the gain.
+
+S0 packs multiple documents into windows without resetting attention at document boundaries: src/bayeslens/corpus.py:39–47 and experiments/s0_measure.py:163–175.
+
+I found 308 of 1,024 windows containing positions assigned to different folds, encompassing 14,784 sampled positions. Consequently, some training and test representations derive from overlapping contexts despite distinct document IDs.
+
+I removed every training position in any window containing a test position, then refitted:
+
+  Layer   Original G   Purged-window G
+    12      0.076616       0.076715
+    19      0.080189       0.079464
+
+This shared-context dependence is real, but empirically immaterial for these cells.
+
+Pooling scores from different fold models before setting the rejection threshold creates another dependence and calibration issue. Selecting 20% separately within each fold gives G = 0.073167 and 0.080731. That also preserves the result.
+
+7. BUG — Some secondary transfer intervals are undefined, and the JSON writes nonstandard NaN values.
+
+Experiments/a1_utility.py:271–273 divides by bootstrap BASE risk without handling zero risk. Then :261–264 passes undefined draws to ordinary percentiles, and :545–546 serializes them as NaN.
+
+The saved output contains 76 nonfinite scalar entries. For example, told/subject T2 at layer 12 retains three mismatches with BASE′ and one with FULL′. Its point gain is +0.667, but bootstrap samples can contain zero retained BASE′ mismatches, leaving an undefined interval.
+
+This does not affect the requested T1 cells. For rare-event T2 transfer, report mismatch counts and absolute risk differences, and explicitly mark undefined relative-gain intervals. Silently discarding undefined draws would change the estimand.
+
+8. RISK — The uncertainty estimates and practical interpretation remain narrower than “useful flag.”
+
+The fixed-kept-set bootstrap is implemented correctly, but conditions on fitted scores and selected sets. It does not include uncertainty from retraining the risk model, learning transforms, or choosing a new rejection threshold.
+
+Transfer also recalculates a destination-specific 20% score quantile. The scoring function transfers unchanged; the operating threshold does not. This is a fixed-coverage evaluation, not validation of one portable threshold.
+
+The 13 layers are strongly dependent, not 13 independent confirmations. Moreover, S0 helped select the disagreement signal before this utility specification existed. Cross-validation protects supervised fitting; it does not turn previously explored data into an independent confirmation set.
+
+Finally, “early exit” at experiments/a1_utility.py:5–8 is a proposed setting. No runtime benefit or end-to-end exit policy was measured, and the current BASE already entails ensemble decoding.
+
+9. RISK — The draft needs these sentence-specific qualifications.
+
+Draft 1: Correct under the fixed rule and original BASE. The gain range is 5.90–8.25%; the oracle-gap range is 19.35–25.99%, rather than strictly 20–26%. Say “less mean KL relative to this baseline,” because the stronger predictive-entropy baseline materially reduces the effect.
+
+Draft 2: Correct. Layer 12 reproduces BASE 0.933627, FULL 0.862097 and oracle 0.636192.
+
+Draft 3: “Gives nothing” is too categorical. The incremental mismatch reduction is small—0.168–0.980%—and fails the chosen usefulness threshold. Some intervals exclude zero. Say “no material incremental top-1 mismatch benefit by the fixed rule.”
+
+Draft 4: “Most of the gain” is supported: BASE+D_h captures 84.3–101.1% of FULL’s improvement across layers; specifically 93.7% at layer 12 and 101.1% at layer 19. But only the added D_h feature needs no unembedding. BASE still does. Raw D_h alone has R/R0 ≈ 0.917 and 0.821 at those layers; at layer 19 it is worse than fitted BASE.
+
+Draft 5: Supported as point estimates at q = 0.20 on T1, versus the specified BASE, across layers 8–20. Clarify “without fitting a risk model”: U_epi still comes from fitted translators. The script does not report paired uncertainty for this particular comparison or establish superiority over stronger baselines.
+
+Draft 6: Too broad. Alone transfers by the relative rule at both positions; other is strong at final and weak at subject. Told/subject fails the majority rule but has significant improvements exceeding 5% at four layers, so “does not carry over” should not imply universally absent benefit. Told/final mostly fails to reduce absolute risk through layer 17, but has exceptions: FULL′ R/R0 is 0.932 at layer 10 and 0.980 at layer 17. Describe the failure as unreliable early-depth transfer, not complete absence of signal.
+
+10. IDEA — Next steps, in order.
+
+First, finish the inexpensive all-layer comparison with U_tot and position included, report KL and cross-entropy separately, and replace transfer shorthand with absolute plus incremental risk summaries. Second, use one bounded forward pass to collect a genuine single-translator baseline and the raw norms/errors identified earlier; evaluate an explicitly head-free D_h flag if cheap operation is the intended contribution. Freeze that comparison and validate it on fresh natural-text windows. Third, if useful incremental performance survives, run one focused copying-control experiment to explain the transfer failure. I would defer the larger S5b panel, context-trained ensembles and second-model expansion; drop the epistemic-uncertainty interpretation and A2 as current paper leads.
+
+The strongest defensible claim is: On this Pythia-410m ridge-lens ensemble, disagreement improves held-out KL-based error ranking beyond a specified baseline, with smaller gains beyond predictive entropy and unreliable transfer to answer-supplied prompts.
+
+================ FOURTH MESSAGE (same conversation): review of S5b ================
+Question sent:
+
+Fourth message, same rules: read-only, CPU only, stay in this directory; small numpy computations on stored arrays are fine.
+
+A follow-up to S5a has been run ("S5b"). As before, the analysis side wrote the specifications and the rule as docstrings before anything was built or run, a separate implementer wrote the code below the docstrings and ran it, and you review.
+
+Read: experiments/s5b_facts.py, experiments/s5b_measure.py (its docstring holds the design and the pre-registered reading), experiments/s5b_analysis.py; results/phaseA/s5b.log, results/phaseA/s5b_analysis.log, results/phaseA/s5b_facts.json; data in results/phaseA/s5b_measures.npz (arrays [condition, position, layer, fact]; conditions told, wrong, other, answer, chain; positions subject, final) and results/phaseA/s5b_candidates.json.
+
+PART 1 - implementation against spec. Check the candidate selection, the partner drawing (order of random draws, eligibility screens, token check), the five prompts, what is recorded (including est_norm, raw_spread, raw_err, cos, target_norm), the statistic, intervals and labels. Recompute with your own code: r(told - other), r(wrong - other), r(chain - other), r(answer - other) and r(told - wrong) for D_h at the last token at layers 10 and 17 and at the subject token at layer 17 (log: E10 +0.99, +0.99, +0.26, +0.06, +0.22; E17 -0.95, -1.00, -0.95, -0.11, +0.15; S17 -0.98, -0.99, -0.99, +0.01, +0.14). Check by reading s5b_facts.json that the five prompts of several facts are what the spec says and that no prompt leaks the answer where it should not.
+One point the implementer flagged: the spec said "Mixtures are reported as mixtures" but did not say how to combine labels. Its rule (experiments/s5b_analysis.py, which_reading) quotes "chain reproduces" at E17 and S17 even though "wrong" also reproduces and truth is labelled "matters". Is that a fair application of the pre-stated readings, and what should the spec have said?
+
+PART 2 - criticise the design. In particular: (a) confounds in the `chain` prompt (the earlier mention of the subject is in object position and sits immediately before the question; recency and adjacency differ from `told`); (b) `other` is not neutral: the model's top token is the other fact's answer for 45% of facts; (c) anything in the partner screens or the equal-length constraint that could produce the pattern; (d) whether one random pairing is enough.
+
+PART 3 - the analysis side's draft reading. Say which sentences go beyond the evidence.
+ 1. The S5a pattern replicates on 454 fresh facts at all three endpoints fixed in advance (D_h +0.99, -0.95, -0.98).
+ 2. A false statement about the subject reproduces the whole pattern at every layer, and the model copies it for 93% of facts, so the effect does not depend on the fact being true.
+ 3. The fall (last token from about layer 11-14 on; subject token at every layer) is reproduced in full by `chain`, where the subject string has merely appeared before and nothing is stated about it. Under `chain` the model's top token is the true answer for 3.3% of facts and its output entropy is 5.61 nats, against 5.5% and 5.35 under `other`. So disagreement falls sharply while the model knows no more about the answer.
+ 4. The rise at the last token is specific to a statement about the subject: at layers 11-13 it is +0.30 to +0.72 for told and wrong, while chain is -0.68 to -0.85. At layer 9 chain also rises (+0.81).
+ 5. The answer string being present does nothing to disagreement, although the model then outputs it for 56% of facts.
+ 6. The effects are present in the un-normalised spread, and the raw error of the lens's state estimate is lower and its cosine with the final state higher whenever the subject has been seen before (told, wrong, chain). So the lower state error in S5a was not only a matter of normalisation, and it too follows subject repetition, not the fact.
+ 7. Together: in these prompts lens disagreement tracks whether the subject string was seen before and whether a supplied statement about it is being copied, not what the model knows. That is evidence against the epistemic reading, not merely an absence of support for it.
+
+PART 4 - after everything today, in three or four sentences: is there a paper, what is its one-sentence claim, and what is the single next experiment you would run, if any?
+
+Format as before: numbered findings tagged BUG, RISK, OK or IDEA, with the numbers you computed.
+
+---------------- Reply ----------------
+
+1. RISK — Draft sentence 6 is materially wrong at the subject position.
+
+At S17, my independent rank-biserial effects against other are:
+
+  Quantity             told       wrong      chain
+  D_h                 −0.9814    −0.9931    −0.9884
+  raw_spread          −0.5283    −0.5659    −0.6308
+  raw_err             +0.1878    +0.1580    +0.0407
+  cosine              +0.8071    +0.8572    +0.9080
+
+Raw error increases significantly for told and wrong:
+
+  told:  +0.1878 [ +0.1058, +0.2723 ]
+  wrong: +0.1580 [ +0.0711, +0.2451 ]
+  chain: +0.0407 [ −0.0505, +0.1339 ]
+
+For told, the median ratios against other are:
+
+  D_h:          0.7673
+  raw_spread:   0.9529
+  raw_err:      1.0192
+  est_norm:     1.2114
+  target_norm:  1.1627
+
+Thus relative error falls while absolute error rises; improved angular alignment coexists with larger vector norms. Normalization remains central.
+
+At E17, the stronger raw-error claim is supported: raw_err effects are −0.8470, −0.9389 and −0.8776 for told, wrong and chain. State this separately by position.
+
+Nor does the entire subject-position disagreement pattern survive without normalization. At subject layer 11, told gives D_h r = −0.3470 but raw_spread r = +0.6266. The corresponding wrong values are −0.4075 and +0.6116.
+
+2. OK — All fifteen requested D_h estimates and their intervals reproduce.
+
+Independent calculations, using average ranks of absolute paired differences and the specified 2,000 stratified resamples:
+
+  Contrast           E10          E17          S17
+  told − other     +0.985070    −0.947195    −0.981372
+  wrong − other    +0.991402    −0.997696    −0.993087
+  chain − other    +0.257588    −0.946614    −0.988362
+  answer − other   +0.060541    −0.109145    +0.009692
+  told − wrong     +0.218047    +0.150932    +0.141695
+
+For example, chain − other at E17 is −0.946614 [−0.964387, −0.926521]. Answer − other there is −0.109145 [−0.212310, −0.003844], so it meets the fixed “partly” rule.
+
+These are rank effects, not percentage changes in uncertainty. For example, told’s E10 median D_h increase is 21.7%, despite r being approximately +0.99.
+
+3. RISK — The combined reading is a defensible literal implementation, but an incomplete scientific summary.
+
+Experiments/s5b_analysis.py:116–128 applies the stated implications literally. Because the “wrong” interpretation requires both reproduction and “no difference,” it does not apply when told differs from wrong. Consequently, “chain reproduces” is the sole matching quoted implication at E17 and S17.
+
+However, experiments/s5b_measure.py:115 also says mixtures should be reported as mixtures. The actual findings are:
+
+  E17: wrong reproduces; chain reproduces; answer partly; told differs from wrong.
+  S17: wrong reproduces; chain reproduces; answer absent; told differs from wrong.
+
+The log preserves these labels in parentheses, so the implementer has not hidden them. But “having seen the subject string is enough” should not become the exclusive headline.
+
+The specification should have required the complete component vector at every endpoint, with interpretations explicitly nonexclusive. It should have defined “mixture” whenever multiple controls reproduce or partly reproduce, or a told–wrong difference accompanies reproduction by another control. “Reproduces” should also have been distinguished from equivalence: its threshold is only half the reference rank effect.
+
+4. OK — Candidate selection reproduces exactly; the construction follows the detailed drawing rules.
+
+I independently rebuilt all 5,967 candidates from the TSV, using the original TEMPLATES and usable() definitions, raw file order, exclusions and the shared random.Random(1). The resulting candidate records and order match s5b_candidates.json exactly.
+
+All 454 selected IDs and subject strings are absent from S1. The sample contains 32 facts in fourteen relations, six mother facts and no color facts.
+
+The implementation correctly:
+
+  • Marks subjects seen before testing eligibility, enforcing the first raw-file occurrence: experiments/s5b_facts.py:70–78.
+  • Uses one candidate-shuffle generator across relations: :80–87.
+  • Draws g before c, preserves eligible-list order, and skips c when g is unavailable: experiments/s5b_measure.py:224–249.
+  • Does not redraw g if its chosen pairing fails later. This follows the detailed walk procedure, although it makes acceptance depend on the realized pairing.
+  • Implements mutual g screens and the specified asymmetric c screens: :179–193.
+  • Checks complete-prompt length and the contiguous query-subject span: :203–222.
+
+I checked tokenizer-dependent eligibility and draw order in the code; I did not independently rerun tokenization and partner drawing. The stored arrays confirm identical lengths and query-subject positions across all five conditions for every fact.
+
+The three docstring hashes reproduce: a4a8363a96f7ebdf, baa4837bf466e0c3 and b3214c777ea90147.
+
+5. OK — The prompts, recorded geometry and statistical implementation check out.
+
+I reconstructed all five literal prompts for all 454 facts and audited their lexical screens. There were zero construction violations and zero whole-word accepted-answer occurrences in wrong, other or chain.
+
+For fact 0, the prefixes are exactly:
+
+  told:   The capital of Rabun County is Clayton.
+  wrong:  The capital of Rabun County is Prague.
+  other:  The capital of Czechoslovakia is Prague.
+  answer: The capital of Czechoslovakia is Clayton.
+  chain:  The capital of Nepal is Rabun County.
+
+Each is followed by “The capital of Rabun County is”. I also checked all five prompts for facts 227 and 453, including their partners and accepted answers.
+
+Experiments/s5b_measure.py:303–311 correctly computes the additional geometry from the same member predictions. Across every stored cell:
+
+  max |D_h − raw_spread/est_norm| = 0
+  max |e_h − raw_err/target_norm| = 0
+
+The cosine reconstructed by the cosine law differs by at most 4.22 × 10⁻¹⁵. target_norm has the correct condition × position × fact shape.
+
+Masks, fixed-rank intervals and endpoint labels match the specification: experiments/s5b_analysis.py:95–113 and :228–239. All 454 facts survive both masks. The manipulation check also holds: canonical first-token rates are 97.14% under told, 93.39% for the supplied wrong object under wrong, and 5.51% for the true object under other.
+
+6. RISK — Chain does not isolate “the subject string merely appeared.”
+
+Experiments/s5b_measure.py:195–200 changes several things together:
+
+  • The repeated entity moves from subject to object position.
+  • Its previous occurrence is closer to the query.
+  • It sits at the end of the prefix, immediately before the question.
+  • The prefix asserts a relation involving that entity and often assigns it an implausible type.
+
+“The religion of Alexander I is Diarmuid Martin” is not a neutral mention. Neither is “The screenwriter of The New Tenants is The Guilt Trip”.
+
+Equal total length fixes the query’s absolute position; it does not fix the distance from the previous entity occurrence, its syntactic role or its continuation.
+
+Chain also does not reproduce the complete depth profile. Its E10 effect is only +0.2576, versus told +0.9851, and it falls earlier. Direct chain − told contrasts remain significant:
+
+  E17: −0.1702 [−0.2377, −0.0973]
+  S17: +0.1074 [+0.0185, +0.2004]
+
+The supported result is sufficiency of this particular chain construction for the late decline, not identification of bare repetition as its cause.
+
+7. RISK — Other is an active distractor, although its copying subset does not explain the main pattern.
+
+Other’s top token matches g_o’s first token for 206/454 facts, or 45.37%. It therefore supplies a strong competing continuation.
+
+As a cheap robustness check, I restricted to the 248 facts where other does not output that token. The endpoint effects remain:
+
+  Contrast           E10       E17       S17
+  told − other      +0.9766   −0.9755   −0.9888
+  wrong − other     +0.9859   −0.9995   −0.9937
+  chain − other     +0.2586   −0.9531   −0.9941
+
+Thus the 45% copying subgroup alone does not generate the finding. This is a descriptive, post-outcome subgroup check; it does not turn other into a neutral control. Reduced interference or entity switching could still contribute to the contrasts.
+
+8. RISK — The screens restrict the population, and the bootstrap does not test pairing robustness.
+
+Of 702 walked candidates, 248 were rejected: 86 lacked g, 158 lacked c, and four failed complete-prompt token equality.
+
+The occupation relation is particularly selected: 166 candidates were walked to obtain 32 facts, with 130 rejected for lack of c. Requiring n(c_s) = n(f_o), while usable() generally requires multiword subjects, selects particular answer lengths and types.
+
+These restrictions do not mechanically force a within-fact sign reversal. They do limit which facts and contextual computations are represented. The first-token exclusions also deliberately choose answer-dissimilar distractors; “wrong” means a screened alternative, not independently verified falsity for every potentially multivalued relation.
+
+One pairing supports a conditional result, not robustness over possible prefixes. Partners are reused up to six times for g and five times for c; 82 g assignments and 63 c assignments use candidates that are also experimental facts. The fact bootstrap conditions on these choices and does not capture uncertainty from drawing new partners.
+
+Leaving out any one relation preserves the main endpoint signs. For told − other, the ranges are:
+
+  E10: +0.9827 to +0.9941
+  E17: −0.9617 to −0.9402
+  S17: −0.9889 to −0.9787
+
+That excludes domination by one relation, but does not replace a pairing-seed replication.
+
+9. RISK — The draft reading needs these sentence-specific changes.
+
+Draft 1: Supported, with scope stated: three selected D_h endpoints replicate on fresh experimental facts using the same model, lens and prompt family. This is a strong replication of the operational pattern.
+
+Draft 2: Replace “the whole pattern at every layer” with “the three endpoints and broad depth pattern.” Replace “copies it for 93%” with “its top token matches the supplied object’s first token for 93.4%”; no continuation was generated. Correctness is unnecessary for the large endpoint effects, but “the effect does not depend on truth” ignores the significant told–wrong differences.
+
+Draft 3: “Merely appeared” and “nothing is stated about it” are false descriptions of chain. The reported 3.30% versus 5.51% first-token rates and median entropies 5.612 versus 5.345 reproduce, but establish no improvement in this retrieval measure—not absence of additional knowledge. “In full” also exceeds the reproduction rule and the direct contrasts in finding 6.
+
+Draft 4: The D_h description at layers 11–13 is accurate. “Specific” must remain restricted to those layers and contrasts: chain rises strongly at layer 9 and modestly at layer 10.
+
+Draft 5: “Does nothing” is contradicted by the fixed labels: answer partly reproduces E17 for D_h and S17 for U_epi. Other endpoint intervals also do not establish equivalence to zero. A fair statement is that answer exposure produces much smaller and less consistent disagreement changes despite a 56.39% canonical first-token rate.
+
+Draft 6: Correct for final-position raw error in the reported depth range; incorrect as a statement covering both positions or all layers. Finding 1 supplies the counterexamples.
+
+Draft 7: The experiments weaken the simple interpretation of disagreement as answer knowledge or a monotone uncertainty proxy. They do not uniquely identify repetition and copying as mechanisms. Confidently accepting a false supplied association can itself reduce subjective uncertainty, so falsity alone is not a decisive test of every epistemic interpretation.
+
+10. IDEA — Paper and next experiment.
+
+A modest methods/negative-result paper is plausible, with novelty and the single-translator utility baseline still unresolved. Its claim would be: “Bootstrap ridge-lens disagreement predicts some translation errors, but matched contextual manipulations can strongly change it without improving answer retrieval, limiting its interpretation as model epistemic uncertainty.” The single next experiment I would run is a factorial test of prior subject mention × mention distance using neutral, length-matched prefixes with the same syntactic role, retaining the original other condition as an anchor and measuring raw spread and norms at the three fixed endpoints.
+================ FIFTH MESSAGE (same conversation): review of the fresh-text confirmation and the estimate-norm finding ================
+Question sent:
+
+Fifth message in this review. Same project, same rules: read-only, verify against the files, do not take my word for any number. Be blunt.
+
+WHAT WAS RUN (your suggestion 2 from the third message: fresh text + a true single-translator baseline)
+- Spec, fixed before the run, as docstrings: experiments/a1_fresh_measure.py (docstring sha256 d0653a1e49cabf9c) and experiments/a1_fresh_analysis.py (5976d343918c2fab). Implemented and run once by another model; analysis frozen (file sha c185b40d…) before the measurement.
+- Data: results/phaseA/a1_fresh_measures.npz — 21,216 positions, 884 held-out windows (1152–2035), 400 documents with ids 596–998, none in S0. Logs: results/phaseA/a1_fresh.log, a1_fresh_analysis.log, a1_fresh.json.
+- Part A (registered BASE/FULL of a1_utility.py fitted on all S0 positions, applied frozen to fresh text; Rule A): "confirmed", 13/13 layers, G(0.20) = 5.8% to 8.0%.
+- Part B (target = KL(model ‖ single-translator reading); BASE1 = single translator's entropy, top probability, margin, leverage, log token count; FULL1 = BASE1 + U_epi, U_epi/U_tot, D_h, D_z; five folds by fresh document; Rule B): "useful against a single translator", 13/13, G = 5.6% to 8.3%.
+- Secondary: cross-entropy target 0.0–1.7% (nothing); top-token mismatch 0.2–1.4% (nothing); q=0.10 weak; BASE+D_h alone 12/13 and 11/13; raw_spread in place of D_h 10/13.
+
+WHAT I FOUND AFTERWARDS (exploratory, mine, after seeing the output): experiments/a1_fresh_explore.py -> results/phaseA/a1_fresh_explore.log / .json
+- E4/descriptive: the single translator's reading is almost the ensemble mean's (Spearman of the two KLs 0.999–1.000; rejected sets of frozen FULL and cross-fitted FULL1 overlap with Jaccard 0.78–0.91). So Part B is close to a re-run of Part A, not an independent test.
+- E3b / E5: add ONE more single-translator number to the baseline — s_est_norm, the norm of the single translator's estimate of h_L (before the final LayerNorm) — and the gain of the four disagreement measures falls from 5.6–8.3% to 0.3–1.6%, 0 of 13 layers pass. BASE1 + s_est_norm against BASE1 gains 4.7–8.4% (12/13). Adding s_est_norm to FULL1 adds nothing (−0.9% to +0.5%). D_h or raw_spread added to BASE1 + s_est_norm: ≤1.5%. Same with the ensemble's own est_norm in the registered ensemble flag (0.2–1.8%, 0/13).
+- With BASE1 fixed, s_est_norm has partial rank correlation −0.73 to −0.78 with D_h, −0.63 to −0.68 with D_z, −0.51 to −0.58 with U_epi and U_epi/U_tot, +0.09 to +0.30 with raw_spread. Rank correlation of s_est_norm with ||h_L|| is +0.69 to +0.96 and with the model's output entropy +0.42 to +0.64.
+- E6: partial rank correlation of D_h with the KL, BASE1 fixed -> BASE1 and s_est_norm fixed: +0.34 -> +0.14 (layer 8), +0.31 -> +0.15 (14), +0.08 -> +0.06 (20). U_epi: +0.25 -> +0.08, +0.21 -> +0.06, +0.17 -> +0.11.
+- E1: for the frozen KL-trained flags, the KL difference between FULL's and BASE's kept sets comes from lower cross-entropy at layers 11–17 (share 0.81–1.14), is split at 8–10 and 18, and at 19–20 comes entirely from keeping positions where the model's entropy is higher (cross-entropy of the kept set gets worse at 20: −1.9% [−2.9, −0.9]).
+- I re-derived the Part A table (all 13 layers), three Part B cells and the norm result (4 layers, another fold seed, also a purely linear design) with code that imports nothing from the project; they agree.
+
+MY DRAFT READING
+1. Both registered rules pass; Part A is a real out-of-sample confirmation of the flag as registered.
+2. Part B closes your objection only formally. The single reading is the ensemble mean reading, so nothing new was tested.
+3. The usefulness claim does not survive a fair single-translator baseline. What the disagreement measures added was the norm of the estimate, which the decoded reading throws away at the final LayerNorm and which D_h divides by (and the decoded measures inherit through LayerNorm). A user with one translator gets the same flag from that norm. What an ensemble adds beyond it is about 1% at 20% rejection.
+4. A1 itself (disagreement predicts lens KL beyond entropy, leverage, rarity) shrinks by more than half once the norm is fixed, to +0.05…+0.19; small but not zero.
+5. Consequence: the last "tooling" result of the programme is mostly gone. What is left is (a) negative results about the epistemic reading, (b) the S5a/S5b told-fact pattern, whose late-layer and subject-token falls were already traced largely to the norm of the estimate, (c) a possibly useful free signal: the pre-LayerNorm norm of a tuned-lens estimate predicts lens KL beyond the lens's own entropy.
+
+WHAT I WANT FROM YOU
+A. Implementation against the spec for both a1_fresh scripts: window/document exclusion, RNG, the single-translator decode, the frozen fit and frozen threshold, the Rule A/B pass condition, folds, bootstrap. Any leakage between S0 and the fresh positions, or inside Part B?
+B. Check the exploratory norm finding as hard as you can. Is s_est_norm a legitimate at-layer-l single-translator feature (look at lens.predict_point and how the norm is taken)? Is there any way it leaks h_L? Is the comparison unfair to disagreement in some way I missed (e.g. the design's cubic terms, the rank transform, the 20% cut)? Recompute at two layers of your choice.
+C. Is point 3 worded too strongly? Is point 4? What exactly is the defensible claim now, and what is not?
+D. Is the mechanism in point 3 right (LayerNorm discarding the norm; D_h = raw spread / norm)? What single computation on the stored arrays would test it best? Note s5b_measures.npz also has est_norm and raw_spread for the fact prompts.
+E. Is (c) worth anything, or is "the norm of the residual predicts lens error/model confidence" already well known? Say what you know and how sure you are; I have not checked the literature and will not cite from memory.
+F. Brainstorm: given this, what is the best next step — stop and write the negative/methods note, one more experiment (which, and what result would change the picture), or something else? Rank them and say what you would drop.
+
+Answer in plain text with the same headings A–F. Give numbers you computed yourself and mark them as yours.
+
+Reply:
+
+A. Implementation against the specification
+
+OK. I found no implementation error that overturns either registered result.
+
+The measurement follows the specified window boundary, document exclusion, eligibility mask and sampling RNG (experiments/a1_fresh_measure.py:127–176). My checks of the arrays give 21,216 positions, 884 windows numbered 1152–2035, and 400 documents numbered 596–998. No fresh document ID occurs in S0; every window contributes 24 positions; the largest sampled token position is 510. S0’s stored window indices need its configured offset before comparison with the fresh absolute indices.
+
+The single translator is decoded correctly: predict_point, final LayerNorm, unembedding, float64 log-softmax (a1_fresh_measure.py:95–105). Its margin is the difference between the two largest probabilities, as specified.
+
+The analysis also follows the specification:
+
+- Part A fits coefficients and empirical feature transforms on all S0 positions, then applies them unchanged (a1_fresh_analysis.py:189–202).
+- Its primary rejection sets use fresh-score quantiles. The separate frozen-threshold analysis uses the largest kept S0 score, then keeps fresh positions below that threshold (lines 202, 217). Those are correctly distinguished.
+- Part B splits by document, fits every feature transform and coefficient on training folds, and scores only the excluded fold (lines 230–244).
+- Stable sorting, rounding, polynomial terms, pairwise interactions and paired document bootstraps match the inherited specification.
+- The pass conditions implement both the relative gain requirement and the absolute improvement over no rejection (lines 175–184). The five checks are implemented as stated (lines 283–318, 465–481).
+
+My independent Part A recomputation matches all 13 primary gains: 5.843%–8.015%, with all 13 layers passing Rule A. Two examples, with risks divided by the unrejected mean:
+
+                         BASE       FULL       G
+Layer 8                  0.948731   0.873318   7.949%
+Layer 19                 0.814119   0.750469   7.818%
+
+My genuinely frozen-threshold results also match. At layer 8, BASE/FULL reject 19.13%/19.27%, with G = 7.764%; at layer 19 they reject 21.45%/20.46%, with G = 7.244%. The latter comparison has unequal coverage, as the specification permits.
+
+RISK. Document separation is not complete context separation. My count finds 242 of 884 packed windows containing scored positions assigned to different folds: 5,808 positions are in these windows. Training and test targets belong to different documents, but their representations can share preceding context. This is not direct target leakage or a feature-transform leak. Purging shared windows leaves the norm conclusion essentially unchanged: my residual ensemble gains become 0.519% at layer 8 and 0.808% at layer 19.
+
+The bootstrap intervals condition on the fitted scores and kept sets; they do not include uncertainty from refitting the risk models. That is faithful to the specification. The matching hashes support file consistency; they cannot independently establish the claimed chronology.
+
+
+B. The exploratory norm finding
+
+OK. s_est_norm is a legitimate feature available at layer l. There is no h_L leakage.
+
+predict_point computes
+
+estimate = h_l + [h_l, 1] W_all[l]
+
+(src/bayeslens/lens/ensemble.py:61–63). The norm is taken directly from this estimate (a1_fresh_measure.py:105). Although read_single also receives h_last to calculate its error target, that argument does not enter the estimate or its norm.
+
+Call this the norm of the predicted final state. It is neither the norm of the incoming residual stream nor the norm of the translator’s correction alone.
+
+My independent recomputations, importing no project code, give:
+
+                                             Layer 8    Layer 19
+Registered BASE1 risk / unrejected risk       0.950136   0.820187
+Registered FULL1 risk / unrejected risk       0.876927   0.752831
+BASE1 + norm risk / unrejected risk           0.877539   0.761932
+FULL1 + norm risk / unrejected risk           0.872762   0.756664
+
+Corresponding gains, with my paired document-bootstrap 95% intervals:
+
+                                             Layer 8                Layer 19
+FULL1 over BASE1                             7.705% [6.308, 9.089]   8.212% [6.314, 10.199]
+BASE1+norm over BASE1                        7.641% [6.391, 8.808]   7.103% [4.515, 9.439]
+FULL1+norm over BASE1+norm                    0.544% [-0.096, 1.208]  0.691% [-0.189, 1.612]
+
+This is a substantial baseline failure in the registered specification, not a suspicious implementation trick in the exploratory comparison. The augmented baseline and full model receive the same norm feature and the same design construction (a1_fresh_explore.py:128–136).
+
+I tested the obvious sensitivities:
+
+- Another document-fold seed gives residual gains of 0.773% and 1.110%.
+- A purely linear design gives −0.319% and +2.309%. The layer-19 interval is [0.870%, 4.220%].
+- At 10% rejection, the registered-design residual gains are 0.358% and 0.115%; at 30%, 1.245% and 1.261%.
+
+Thus the conclusion survives these checks, but “about 1%” is not invariant to the model class or rejection fraction. Nor does failure of the 5% rule establish zero remaining value.
+
+RISK. “A user gets the same flag from that norm” needs qualification. The fitted baseline plus norm nearly matches FULL. The raw norm alone does not consistently do so. My flag rejecting the lowest norms leaves 88.62% of mean error at layer 8, but 92.93% at layer 19, versus 75.28% for fitted FULL1 there.
+
+The exploratory feature was selected after seeing these data. Its apparent benefit therefore still needs a frozen confirmation if promoted to a positive result.
+
+
+C. What the draft can defensibly say
+
+Point 2 is too dismissive. The single reading is not literally the ensemble mean reading. W_all is a separate all-data fit; the ensemble prediction averages decoded member distributions. Neither averaging weights nor decoding an averaged state generally reproduces that mixture.
+
+My independently computed Spearman correlations between their KL targets are nevertheless 0.999384–0.999633 across all 13 layers. My rejected-set Jaccards are 0.796 at layer 8 and 0.891 at layer 19. Part B tests a legitimate different baseline and target on the same dataset, but supplies little independent evidence about a different failure regime.
+
+Point 3 is right about the practical reversal, but too strong about identity and mechanism. I would replace it with:
+
+“On this model, ridge-lens construction and KL target, adding the single translator’s predicted-state norm to the baseline removes most of the ensemble’s measured selective-risk advantage. Under the registered risk-model design, the remaining gain at 20% rejection is small and no layer passes the original usefulness criterion.”
+
+That supports withdrawing the demonstrated need for an ensemble. It does not establish that disagreement contains only norm information, that every possible flag would behave similarly, or that the raw norm supplies an identical flag.
+
+Point 4 also needs correction. My partial-rank recomputations give:
+
+                         BASE1 fixed       BASE1 + norm fixed
+D_h, layer 8             +0.3446            +0.1356
+D_h, layer 14            +0.3071            +0.1514
+D_h, layer 18            +0.1719            +0.1660
+D_h, layer 20            +0.0796            +0.0620
+U_epi, layer 8           +0.2548            +0.0784
+U_epi, layer 20          +0.1719            +0.1061
+
+Across the four disagreement measures and 13 layers, my remaining correlations range from +0.0322 to +0.1926. “Shrinks by more than half” describes some cells, not the whole result. These are descriptive partial correlations under a particular nonlinear control; they are not fractions of a causal effect explained.
+
+The defensible overall claim is now: disagreement predicts this lens’s KL error, but most of its demonstrated incremental flagging performance is redundant with an inexpensive feature of one translator; neither that association nor the prompt effects validate an epistemic interpretation.
+
+
+D. Is the proposed mechanism right?
+
+Partly. The algebraic denominator claim is exact; the LayerNorm explanation needs more precision.
+
+D_h = raw_spread / ensemble_est_norm
+
+is exactly the implemented definition (experiments/s0_measure.py:84–87). My array check reproduces that identity exactly.
+
+LayerNorm subtracts the coordinate mean and normalizes the centred vector, approximately removing positive global scale. It does not simply divide by the stored, uncentred Euclidean norm. Decoded disagreement also depends on perturbation directions and the unembedding. Therefore redundancy with s_est_norm does not prove that all four disagreement measures inherit the same scalar denominator mechanism.
+
+The best cheap computation is an exact paired log decomposition on S5b:
+
+mean Δlog(D_h) = mean Δlog(raw_spread) − mean Δlog(est_norm).
+
+I ran it. My told-minus-other results are:
+
+Position/layer       Δlog(D_h)   Δlog(raw_spread)   −Δlog(est_norm)
+Final, 10             +0.20043       +0.18957          +0.01086
+Final, 17             −0.20598       −0.10605          −0.09993
+Subject, 11           −0.05652       +0.05841          −0.11493
+Subject, 17           −0.29687       −0.05812          −0.23876
+
+At subject layer 17, the denominator accounts arithmetically for 80.4% of the mean log fall. At final layer 17 it accounts for 48.5%; substantial raw-spread contraction accounts for the rest. Across told, wrong and chain, those shares are 78.9%–80.4% at subject layer 17 and 43.1%–48.5% at final layer 17. These are exact decompositions, not causal mediation estimates.
+
+Consequently, draft point 5 overcompresses the fact-prompt result: the subject fall is largely a denominator effect; the final-layer-17 fall has roughly comparable denominator and numerator contributions. The early rise is overwhelmingly raw spread.
+
+The stored scalars cannot settle the LayerNorm mechanism. The next measurement would need coordinate means and centred norms, ideally also member spread after LayerNorm.
+
+One further limitation matters for generalization: adding an input-dependent common-coordinate offset to an affine estimate leaves its LayerNorm reading unchanged but can change its raw norm. Thus this norm is a property of the fitted state estimator, not an intrinsic property of the decoded reading. Ridge state regression anchors that otherwise invisible geometry.
+
+
+E. Is the norm signal novel or useful?
+
+The broad norm–LayerNorm–confidence connection is already established. I checked the primary paper “Confidence Regulation Neurons in Language Models”: it shows neurons changing residual-stream norm and hence final-LayerNorm scaling to regulate output entropy, including evidence in Pythia and a repeated-sequence case study. So “hidden-state norm relates to model confidence” is not a defensible novelty claim. [Confidence Regulation Neurons in Language Models](https://arxiv.org/html/2406.16254v2)
+
+I have not established whether the exact result—an intermediate ridge translator’s predicted-state norm predicting its own KL error beyond decoded entropy—has already been published. The limited search is insufficient to claim novelty.
+
+Your result could still be useful as a cheap baseline and methodological diagnostic. My correlations reproduce the strong associations with actual final-state norm, +0.688 to +0.961, and model entropy, +0.423 to +0.643. Those associations make a geometry/confidence proxy plausible; they do not establish an independently useful uncertainty estimator.
+
+Also keep the target distinction visible. My layer-19 frozen-flag calculation attributes more than the entire KL improvement to retaining higher-model-entropy positions: the cross-entropy contribution has the opposite sign, with a share of −0.393. A flag improving KL need not improve cross-entropy or token decisions.
+
+
+F. What I would do next
+
+1. Write the negative/methods note now. The strongest contribution is the sequence of increasingly fair controls: apparent ensemble usefulness survives fresh text, then mostly disappears against a feature available from one translator. Keep the registered success and exploratory reversal together. Do not market either selective-risk improvement or residual correlation as model epistemic uncertainty.
+
+2. If running one more experiment, test dependence on the translator’s training objective. Use a genuinely cross-entropy-trained single/ensemble lens, freeze a baseline containing both raw and centred estimate norms, and compare it with the same baseline plus disagreement on unused documents. Preselect three layers, such as 8, 14 and 19, and the original 20% rejection criterion. A reproducible residual ensemble gain above 5% would revive a tooling claim for that construction; reproducible norm usefulness without ensemble gain would strengthen the baseline contribution. Failure of the norm signal would restrict it to this state-regression construction. This is more informative than another fold seed on the current arrays.
+
+3. Drop further parameter sweeps, larger ensembles and elaborate fact-prompt variants aimed at rescuing the original interpretation. They would add detail before resolving the central construction dependence.
+
+My strongest one-sentence claim: In this bootstrap ridge-lens system, disagreement is not validated as model epistemic uncertainty, and most of its apparent advantage for flagging lens KL error disappears when compared with a single translator’s predicted-state norm.

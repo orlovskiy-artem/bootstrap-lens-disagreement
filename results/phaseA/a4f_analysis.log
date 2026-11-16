@@ -1,0 +1,110 @@
+72181c84548b8fd2
+docstring sha256[:16]: a4_gate 4e7ffc49db442b59  a4_fit b09d3af27e14e37a  a4_measure 206a909829eb8cbc
+inputs: results/phaseA/a4f_measures.npz, results/phaseA/a4f_facts_model.npz, results/phaseA/a4f_gate.json
+facts: 1979; informative relations (8): capital, capital of, country, author, occupation, genre, sport, color; facts used: 949, correct 282; read position a sink: final 0, subject 0 (kept)
+statistic: partial Spearman, within-relation ranks pooled, covariates as a cubic in their within-relation ranks; 95% intervals from 1000 resamples of facts within relation, seed 0. * = interval excludes zero
+
+PRIMARY — final position, label `correct`, covariates P (K1, model entropy, model top probability, U_ale, leverage, s_est_norm)
+layer                   U_epi             U_epi/U_tot                     D_h                     D_z              raw_spread
+    8  +0.028  [-0.040,+0.096]  +0.063  [-0.004,+0.129]  +0.048  [-0.022,+0.115]  +0.068  [-0.001,+0.134]  -0.005  [-0.069,+0.063]
+   12  +0.030  [-0.032,+0.097]  -0.016  [-0.084,+0.050]  +0.001  [-0.060,+0.056]  +0.019  [-0.044,+0.080]  +0.050  [-0.021,+0.110]
+   16  -0.132* [-0.199,-0.070]  -0.043  [-0.114,+0.022]  +0.092* [+0.023,+0.156]  +0.058  [-0.010,+0.123]  +0.070* [+0.006,+0.132]
+   20  -0.082* [-0.143,-0.018]  -0.037  [-0.107,+0.031]  +0.032  [-0.039,+0.092]  +0.009  [-0.055,+0.071]  +0.040  [-0.031,+0.104]
+  labels: U_epi: nothing; U_epi/U_tot: nothing; D_h: nothing; D_z: nothing; raw_spread: nothing
+
+VERDICT: NOTHING
+
+SECONDARY (labels printed, no verdict)
+
+S1 — covariates K1 + U_ale, final position
+layer                   U_epi             U_epi/U_tot                     D_h                     D_z              raw_spread
+    8  +0.098* [+0.035,+0.163]  +0.140* [+0.079,+0.199]  +0.160* [+0.099,+0.223]  +0.178* [+0.120,+0.241]  +0.109* [+0.050,+0.167]
+   12  +0.230* [+0.170,+0.292]  +0.222* [+0.163,+0.283]  +0.282* [+0.223,+0.344]  +0.251* [+0.190,+0.307]  +0.203* [+0.138,+0.263]
+   16  +0.089* [+0.024,+0.149]  +0.163* [+0.095,+0.229]  +0.293* [+0.231,+0.354]  +0.270* [+0.210,+0.332]  +0.231* [+0.166,+0.297]
+   20  +0.100* [+0.034,+0.162]  +0.173* [+0.105,+0.238]  +0.247* [+0.179,+0.310]  +0.222* [+0.160,+0.285]  +0.210* [+0.143,+0.277]
+  labels: U_epi: weakly higher on known; U_epi/U_tot: higher on known; D_h: higher on known; D_z: higher on known; raw_spread: higher on known
+
+S2 — P without s_est_norm, final position
+layer                   U_epi             U_epi/U_tot                     D_h                     D_z              raw_spread
+    8  +0.029  [-0.036,+0.099]  +0.058  [-0.007,+0.122]  +0.038  [-0.026,+0.106]  +0.057* [+0.002,+0.120]  -0.007  [-0.071,+0.061]
+   12  +0.072* [+0.010,+0.136]  +0.042  [-0.021,+0.103]  +0.063  [-0.002,+0.122]  +0.066* [+0.002,+0.128]  +0.046  [-0.022,+0.107]
+   16  -0.097* [-0.164,-0.040]  -0.015  [-0.085,+0.048]  +0.104* [+0.039,+0.164]  +0.078* [+0.013,+0.141]  +0.071* [+0.006,+0.134]
+   20  -0.066* [-0.131,-0.001]  -0.018  [-0.090,+0.050]  +0.049  [-0.018,+0.110]  +0.028  [-0.036,+0.092]  +0.039  [-0.032,+0.102]
+  labels: U_epi: nothing; U_epi/U_tot: nothing; D_h: nothing; D_z: weakly higher on known; raw_spread: nothing
+
+S3 — subject position, covariates P
+layer                   U_epi             U_epi/U_tot                     D_h                     D_z              raw_spread
+    8  -0.019  [-0.084,+0.048]  +0.005  [-0.059,+0.072]  -0.078* [-0.144,-0.017]  -0.037  [-0.097,+0.027]  -0.058  [-0.121,+0.003]
+   12  -0.032  [-0.099,+0.032]  -0.024  [-0.090,+0.035]  -0.005  [-0.066,+0.060]  -0.057  [-0.118,+0.004]  +0.030  [-0.034,+0.095]
+   16  +0.009  [-0.053,+0.069]  -0.009  [-0.072,+0.056]  +0.038  [-0.029,+0.100]  -0.017  [-0.083,+0.048]  +0.040  [-0.020,+0.102]
+   20  -0.024  [-0.089,+0.042]  -0.043  [-0.101,+0.021]  -0.034  [-0.098,+0.030]  -0.096* [-0.160,-0.030]  +0.011  [-0.049,+0.077]
+  labels: U_epi: nothing; U_epi/U_tot: nothing; D_h: nothing; D_z: nothing; raw_spread: nothing
+
+S4 — label `correct_sub`, covariates P, final
+layer                   U_epi             U_epi/U_tot                     D_h                     D_z              raw_spread
+    8  +0.010  [-0.058,+0.076]  +0.056  [-0.008,+0.122]  +0.035  [-0.034,+0.104]  +0.065  [-0.004,+0.129]  -0.007  [-0.072,+0.061]
+   12  +0.018  [-0.043,+0.087]  -0.020  [-0.085,+0.045]  -0.008  [-0.069,+0.047]  +0.018  [-0.043,+0.079]  +0.053  [-0.022,+0.116]
+   16  -0.125* [-0.193,-0.064]  -0.046  [-0.115,+0.020]  +0.103* [+0.037,+0.165]  +0.059  [-0.007,+0.124]  +0.081* [+0.016,+0.144]
+   20  -0.071* [-0.131,-0.010]  -0.033  [-0.099,+0.037]  +0.042  [-0.030,+0.101]  +0.013  [-0.051,+0.076]  +0.045  [-0.025,+0.109]
+  labels: U_epi: nothing; U_epi/U_tot: nothing; D_h: nothing; D_z: nothing; raw_spread: nothing
+
+S5 — partial rho of each measure with s_kl, covariates K1 + U_ale, final
+layer                   U_epi             U_epi/U_tot                     D_h                     D_z              raw_spread
+    8  +0.063  [-0.001,+0.124]  +0.122* [+0.064,+0.177]  +0.199* [+0.137,+0.257]  +0.197* [+0.138,+0.254]  +0.054  [-0.013,+0.117]
+   12  +0.267* [+0.206,+0.326]  +0.323* [+0.264,+0.381]  +0.369* [+0.315,+0.420]  +0.290* [+0.230,+0.349]  +0.216* [+0.154,+0.278]
+   16  +0.211* [+0.145,+0.273]  +0.205* [+0.138,+0.268]  +0.267* [+0.208,+0.327]  +0.205* [+0.143,+0.264]  +0.248* [+0.188,+0.308]
+   20  +0.176* [+0.116,+0.235]  +0.186* [+0.124,+0.251]  +0.221* [+0.162,+0.284]  +0.182* [+0.125,+0.244]  +0.149* [+0.089,+0.208]
+  labels: U_epi: positive; U_epi/U_tot: positive; D_h: positive; D_z: positive; raw_spread: positive
+
+S5 — partial rho of each measure with s_ce, covariates K1 + U_ale, final
+layer                   U_epi             U_epi/U_tot                     D_h                     D_z              raw_spread
+    8  -0.100* [-0.166,-0.034]  -0.055  [-0.121,+0.008]  +0.031  [-0.033,+0.093]  -0.006  [-0.069,+0.055]  -0.079* [-0.145,-0.016]
+   12  -0.132* [-0.194,-0.075]  -0.096* [-0.157,-0.034]  -0.164* [-0.224,-0.103]  -0.184* [-0.243,-0.122]  -0.170* [-0.229,-0.109]
+   16  -0.203* [-0.262,-0.135]  -0.144* [-0.208,-0.078]  -0.159* [-0.223,-0.088]  -0.172* [-0.234,-0.110]  -0.114* [-0.180,-0.043]
+   20  -0.216* [-0.277,-0.152]  -0.262* [-0.326,-0.197]  -0.265* [-0.327,-0.198]  -0.258* [-0.322,-0.190]  -0.221* [-0.283,-0.153]
+  labels: U_epi: negative; U_epi/U_tot: weakly negative; D_h: negative; D_z: negative; raw_spread: negative
+
+S6 — 1525 S1 facts, all relations, F1 = log10(1 + count_s), final position, K0
+layer                   U_epi                   U_ale
+    8  -0.021  [-0.073,+0.026]  +0.035  [-0.016,+0.086]
+   12  +0.212* [+0.161,+0.257]  -0.034  [-0.085,+0.013]
+   16  +0.063* [+0.015,+0.113]  -0.318* [-0.364,-0.273]
+   20  +0.021  [-0.028,+0.071]  -0.277* [-0.323,-0.225]
+  labels: U_epi: nothing; U_ale: nothing
+
+S6 — 1525 S1 facts, all relations, F1 = log10(1 + count_s), final position, K1
+layer                   U_epi                   U_ale
+    8  +0.156* [+0.104,+0.201]  +0.070* [+0.021,+0.120]
+   12  +0.330* [+0.281,+0.372]  -0.267* [-0.313,-0.223]
+   16  +0.246* [+0.197,+0.296]  -0.373* [-0.416,-0.329]
+   20  +0.145* [+0.099,+0.193]  -0.328* [-0.373,-0.276]
+  labels: U_epi: reversed; U_ale: tracks
+
+DESCRIPTIVE
+relation             n  correct   share  informative
+capital            132       55   0.417  yes
+capital of         132       37   0.280  yes
+place of birth     132        9   0.068  
+country            132       75   0.568  yes
+author             132       13   0.098  yes
+director           132        6   0.045  
+producer           132        6   0.045  
+screenwriter       132        4   0.030  
+composer           132        2   0.015  
+father             132        2   0.015  
+mother             106        3   0.028  
+occupation         132       16   0.121  yes
+genre              132       28   0.212  yes
+sport              132       48   0.364  yes
+religion           132        7   0.053  
+color               25       10   0.400  yes
+
+layer  mean s_kl   Spearman(U_epi, U_ale) within relation
+    8     6.7964                  +0.437* [+0.377,+0.493]
+   12     4.1466                  -0.254* [-0.309,-0.196]
+   16     1.9320                  +0.096* [+0.036,+0.153]
+   20     1.2383                  +0.367* [+0.309,+0.424]
+
+partial rho of the model's output entropy with `correct`, given K1: -0.492* [-0.540,-0.448]
+
+written results/phaseA/a4f.json

@@ -1,0 +1,86 @@
+D1. PART R kept sets (frozen on a1_fresh), q = 0.20
+   8 R-i   KL  +6.5%[ +5.3, +7.8]  CE  +0.7%[ -0.5, +1.7]  H kept 2.365->2.566  share from CE +0.17
+     R-ii  KL  +1.6%[ +0.6, +2.7]  CE  +1.5%[ +0.8, +2.2]  H kept 2.566->2.533  share from CE +1.58
+     R-iii KL  +7.6%[ +6.4, +8.8]  CE  +2.2%[ +1.4, +3.1]  H kept 2.365->2.511  share from CE +0.48
+   9 R-i   KL  +5.2%[ +3.6, +6.7]  CE  +0.2%[ -0.8, +1.1]  H kept 2.383->2.552  share from CE +0.06
+     R-ii  KL  +1.7%[ +0.6, +3.1]  CE  +1.4%[ +0.6, +2.4]  H kept 2.552->2.525  share from CE +1.47
+     R-iii KL  +6.4%[ +5.0, +7.8]  CE  +1.7%[ +0.8, +2.7]  H kept 2.383->2.506  share from CE +0.44
+  10 R-i   KL  +5.0%[ +3.6, +6.4]  CE  +0.8%[ -0.0, +1.4]  H kept 2.410->2.528  share from CE +0.27
+     R-ii  KL  +1.6%[ +0.4, +2.9]  CE  +1.3%[ +0.4, +2.4]  H kept 2.528->2.501  share from CE +1.57
+     R-iii KL  +6.3%[ +4.8, +7.9]  CE  +2.3%[ +1.3, +3.4]  H kept 2.410->2.485  share from CE +0.63
+  11 R-i   KL  +4.3%[ +2.3, +6.0]  CE  +0.6%[ -0.4, +1.5]  H kept 2.427->2.519  share from CE +0.26
+     R-ii  KL  +2.0%[ +0.2, +3.9]  CE  +1.7%[ +0.4, +3.1]  H kept 2.519->2.484  share from CE +1.65
+     R-iii KL  +5.8%[ +3.7, +7.7]  CE  +2.2%[ +1.0, +3.5]  H kept 2.427->2.480  share from CE +0.69
+  12 R-i   KL  +7.1%[ +5.6, +8.4]  CE  +2.3%[ +1.4, +3.4]  H kept 2.362->2.430  share from CE +0.62
+     R-ii  KL  +1.1%[ -0.6, +3.0]  CE  +1.1%[ -0.1, +2.5]  H kept 2.430->2.404  share from CE +1.99
+     R-iii KL  +8.1%[ +6.0,+10.4]  CE  +3.4%[ +1.8, +5.1]  H kept 2.362->2.402  share from CE +0.81
+  13 R-i   KL  +5.7%[ +4.5, +7.2]  CE  +2.0%[ +1.2, +2.9]  H kept 2.363->2.400  share from CE +0.72
+     R-ii  KL  +1.7%[ -0.1, +3.6]  CE  +1.3%[ +0.1, +2.8]  H kept 2.400->2.375  share from CE +1.68
+     R-iii KL  +7.1%[ +5.0, +9.3]  CE  +3.3%[ +1.7, +5.0]  H kept 2.363->2.370  share from CE +0.96
+  14 R-i   KL  +5.3%[ +3.7, +6.9]  CE  +1.6%[ +0.6, +2.5]  H kept 2.352->2.386  share from CE +0.66
+     R-ii  KL  +1.7%[ -0.2, +3.8]  CE  +1.3%[ -0.0, +2.7]  H kept 2.386->2.364  share from CE +1.72
+     R-iii KL  +6.4%[ +4.4, +8.3]  CE  +2.9%[ +1.4, +4.3]  H kept 2.352->2.352  share from CE +1.00
+  15 R-i   KL  +4.8%[ +3.1, +6.5]  CE  +1.3%[ +0.3, +2.2]  H kept 2.330->2.358  share from CE +0.65
+     R-ii  KL  +2.1%[ -0.1, +4.3]  CE  +1.3%[ -0.1, +2.8]  H kept 2.358->2.341  share from CE +1.51
+     R-iii KL  +6.7%[ +4.7, +8.4]  CE  +2.7%[ +1.3, +4.2]  H kept 2.330->2.335  share from CE +0.96
+  16 R-i   KL  +5.3%[ +3.8, +6.8]  CE  +1.6%[ +0.5, +2.5]  H kept 2.291->2.309  share from CE +0.77
+     R-ii  KL  +2.2%[ +0.2, +4.3]  CE  +1.2%[ -0.0, +2.7]  H kept 2.309->2.294  share from CE +1.51
+     R-iii KL  +6.8%[ +4.9, +8.6]  CE  +2.7%[ +1.2, +4.2]  H kept 2.291->2.288  share from CE +1.03
+  17 R-i   KL  +5.2%[ +3.7, +6.8]  CE  +0.8%[ -0.2, +1.5]  H kept 2.278->2.307  share from CE +0.47
+     R-ii  KL  +2.6%[ +0.8, +4.4]  CE  +1.2%[ +0.1, +2.3]  H kept 2.307->2.294  share from CE +1.52
+     R-iii KL  +7.5%[ +5.6, +9.3]  CE  +2.3%[ +1.0, +3.7]  H kept 2.278->2.279  share from CE +0.99
+  18 R-i   KL  +5.1%[ +3.8, +6.6]  CE  -0.2%[ -0.9, +0.5]  H kept 2.265->2.311  share from CE -0.12
+     R-ii  KL  +2.7%[ +1.3, +4.2]  CE  +1.2%[ +0.4, +2.0]  H kept 2.311->2.296  share from CE +1.73
+     R-iii KL  +7.8%[ +5.9, +9.8]  CE  +1.8%[ +0.5, +3.1]  H kept 2.265->2.271  share from CE +0.91
+  19 R-i   KL  +6.9%[ +5.1, +8.8]  CE  -1.9%[ -2.9, -0.9]  H kept 2.195->2.291  share from CE -1.24
+     R-ii  KL  +1.6%[ +0.4, +2.7]  CE  +0.3%[ -0.4, +1.0]  H kept 2.291->2.293  share from CE +0.81
+     R-iii KL  +8.2%[ +6.4,+10.1]  CE  +0.0%[ -1.2, +1.2]  H kept 2.195->2.246  share from CE +0.01
+  20 R-i   KL  +8.0%[ +6.3, +9.6]  CE  -2.5%[ -3.6, -1.4]  H kept 2.156->2.263  share from CE -1.63
+     R-ii  KL  +1.0%[ +0.1, +1.7]  CE  +0.3%[ -0.2, +0.8]  H kept 2.263->2.259  share from CE +1.77
+     R-iii KL  +8.2%[ +6.5,+10.0]  CE  -0.2%[ -1.4, +0.9]  H kept 2.156->2.202  share from CE -0.11
+
+D2. PART X kept sets (purged cross-fit), q = 0.20; and F: the ensemble with the model's entropy in the baseline
+  ridge  8 X-i   KL  +6.5%[ +5.5, +7.5]  CE  +1.2%[ +0.4, +2.0]  H kept 2.371->2.540  share from CE +0.31
+           X-ii  KL  +0.9%[ +0.1, +1.7]  CE  +0.9%[ +0.4, +1.4]  H kept 2.540->2.517  share from CE +1.70
+           X-iii KL  +7.0%[ +5.9, +8.1]  CE  +2.3%[ +1.5, +3.1]  H kept 2.371->2.493  share from CE +0.54
+           F: FN+E vs BN+E  KL  +1.0%[ -0.0, +1.8]
+  ridge 14 X-i   KL  +5.5%[ +4.2, +6.9]  CE  +1.0%[ +0.2, +1.9]  H kept 2.330->2.391  share from CE +0.42
+           X-ii  KL  +2.3%[ +0.4, +4.2]  CE  +1.8%[ +0.6, +3.0]  H kept 2.391->2.356  share from CE +1.86
+           X-iii KL  +7.2%[ +5.4, +9.2]  CE  +2.8%[ +1.4, +4.2]  H kept 2.330->2.348  share from CE +0.87
+           F: FN+E vs BN+E  KL  +1.8%[ -0.0, +4.0]
+  ridge 19 X-i   KL  +7.3%[ +5.4, +9.2]  CE  -1.3%[ -2.4, -0.4]  H kept 2.211->2.293  share from CE -0.84
+           X-ii  KL  +2.4%[ +0.5, +4.2]  CE  +0.4%[ -0.4, +1.2]  H kept 2.293->2.296  share from CE +0.80
+           X-iii KL  +9.2%[ +7.2,+11.2]  CE  -0.3%[ -1.4, +1.0]  H kept 2.211->2.275  share from CE -0.13
+           F: FN+E vs BN+E  KL  +1.3%[ -0.2, +2.9]
+  KL     8 X-i   KL  +3.1%[ +1.2, +6.0]  CE  -0.9%[ -1.9, +0.4]  H kept 2.134->2.242  share from CE -0.57
+           X-ii  KL  +4.9%[ +2.6, +7.6]  CE  -1.7%[ -2.9, -0.3]  H kept 2.242->2.419  share from CE -0.69
+           X-iii KL  +7.9%[ +4.0,+13.2]  CE  -2.6%[ -4.5, -0.2]  H kept 2.134->2.420  share from CE -0.64
+           F: FN+E vs BN+E  KL  +0.4%[ -0.9, +1.8]
+  KL    14 X-i   KL  +5.4%[ +4.1, +6.7]  CE  -0.4%[ -1.5, +0.7]  H kept 2.092->2.161  share from CE -0.23
+           X-ii  KL  +1.9%[ +0.8, +3.1]  CE  -1.1%[ -2.0, -0.3]  H kept 2.161->2.215  share from CE -1.90
+           X-iii KL  +6.3%[ +4.9, +8.0]  CE  -1.6%[ -2.9, -0.2]  H kept 2.092->2.209  share from CE -0.79
+           F: FN+E vs BN+E  KL  +1.0%[ +0.1, +1.8]
+  KL    19 X-i   KL  +9.8%[ +7.4,+12.1]  CE  -2.2%[ -3.3, -1.2]  H kept 2.070->2.169  share from CE -1.26
+           X-ii  KL  +1.4%[ +0.2, +2.7]  CE  -0.6%[ -1.4, +0.3]  H kept 2.169->2.189  share from CE -2.65
+           X-iii KL  +9.7%[ +7.6,+12.2]  CE  -2.7%[ -4.0, -1.0]  H kept 2.070->2.180  share from CE -1.54
+           F: FN+E vs BN+E  KL  +0.5%[ -0.7, +1.5]
+
+E. DIRECTION: within 20 bins of the true final norm, Spearman(estimate norm, cosine(estimate, final state))
+  ridge  8: mean cosine 0.716 | with cosine: positive in 20/20 bins, median +0.406 | with the KL: negative in 19/20 bins, median -0.318
+  ridge 14: mean cosine 0.779 | with cosine: positive in 20/20 bins, median +0.534 | with the KL: negative in 20/20 bins, median -0.396
+  ridge 19: mean cosine 0.880 | with cosine: positive in 20/20 bins, median +0.385 | with the KL: negative in 19/20 bins, median -0.199
+  KL     8: mean cosine 0.248 | with cosine: positive in 12/20 bins, median +0.058 | with the KL: negative in 8/20 bins, median +0.046
+  KL    14: mean cosine 0.419 | with cosine: positive in 7/20 bins, median -0.045 | with the KL: negative in 13/20 bins, median -0.118
+  KL    19: mean cosine 0.420 | with cosine: positive in 0/20 bins, median -0.510 | with the KL: negative in 20/20 bins, median -0.209
+
+G. BOOTSTRAP MEMBERS (32 chunks)
+  distinct chunks per member: 17 to 24; effective sample size / all-data: 0.42 to 0.62
+
+H. CROSS-ENTROPY AS THE TARGET (risk models fitted to cross-entropy = KL + model entropy; purged cross-fit, q = 0.20)
+   lens layer | R(0.2)/R(0): B0 BN F0 FN oracle | BN vs B0 | FN vs BN | F0 vs B0 | out-of-fold R^2 B0 BN F0 FN
+  ridge  8 | 0.958 0.949 0.940 0.938 0.808 |  +0.9%[ +0.5, +1.3] |  +1.2%[ +0.4, +2.0] |  +1.8%[ +1.2, +2.4] | 0.062 0.099 0.148 0.155
+  ridge 14 | 0.891 0.886 0.881 0.875 0.772 |  +0.5%[ +0.2, +0.9] |  +1.2%[ -0.2, +2.9] |  +1.1%[ +0.1, +2.1] | 0.289 0.311 0.343 0.357
+  ridge 19 | 0.812 0.810 0.811 0.808 0.750 |  +0.2%[ -0.2, +0.6] |  +0.3%[ -0.4, +1.0] |  +0.1%[ -0.2, +0.5] | 0.601 0.630 0.613 0.642
+  KL     8 | 0.867 0.867 0.866 0.867 0.803 |  -0.1%[ -0.2, +0.1] |  +0.0%[ -0.3, +0.3] |  +0.0%[ -0.4, +0.4] | 0.536 0.535 0.536 0.536
+  KL    14 | 0.804 0.805 0.803 0.803 0.758 |  -0.0%[ -0.2, +0.2] |  +0.2%[ -0.3, +0.7] |  +0.1%[ -0.3, +0.5] | 0.709 0.713 0.723 0.726
+  KL    19 | 0.780 0.779 0.776 0.777 0.740 |  +0.1%[ -0.2, +0.4] |  +0.3%[ -0.3, +0.8] |  +0.4%[ -0.3, +1.0] | 0.751 0.761 0.776 0.780

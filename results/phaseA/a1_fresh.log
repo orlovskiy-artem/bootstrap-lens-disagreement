@@ -1,0 +1,28 @@
+[15:22:23] docstring sha256 d0653a1e49cabf9c
+Loading weights:   0%|          | 0/292 [00:00<?, ?it/s]Loading weights: 100%|██████████| 292/292 [00:00<00:00, 4486.77it/s]
+Using the latest cached version of the dataset since NeelNanda/pile-10k couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at /home/artem/.cache/huggingface/datasets/NeelNanda___pile-10k/default/0.0.0/127bfedcd5047750df5ccf3a12979a47bfa0bafa (last modified on Tue Jul  7 11:25:15 2026).
+[15:22:25] held-out stream: 2036 windows from 1000 documents; fresh windows 1152-2035 (884); largest S0 document id 595
+[15:22:31] float64 decoder vs model head: max |Δ log p| = 3.5e-05
+[15:24:03] forward: 128/884 windows, 98s
+[15:25:41] forward: 256/884 windows, 196s
+[15:27:19] forward: 384/884 windows, 295s
+[15:28:58] forward: 512/884 windows, 393s
+[15:30:36] forward: 640/884 windows, 491s
+[15:32:15] forward: 768/884 windows, 590s
+[15:33:44] forward pass: 884 windows (884 with sampled positions), 21216 positions from 400 documents (ids 596-998) in 679s; sink positions: 0.46%
+[15:33:54] model on these positions: perplexity 10.41, top-1 accuracy 0.520, mean entropy 2.345
+[15:36:49] layer 8: 175s/layer, ~35 min left
+[15:39:46] layer 9: 176s/layer, ~32 min left
+[15:42:51] layer 10: 179s/layer, ~30 min left
+[15:45:55] layer 11: 180s/layer, ~27 min left
+[15:49:00] layer 12: 181s/layer, ~24 min left
+[15:52:05] layer 13: 182s/layer, ~21 min left
+[15:55:11] layer 14: 182s/layer, ~18 min left
+[15:58:16] layer 15: 183s/layer, ~15 min left
+[16:01:16] layer 16: 182s/layer, ~12 min left
+[16:04:21] layer 17: 183s/layer, ~9 min left
+[16:07:26] layer 18: 183s/layer, ~6 min left
+[16:10:30] layer 19: 183s/layer, ~3 min left
+[16:13:33] layer 20: 183s/layer, ~0 min left
+[16:13:34] written results/phaseA/a1_fresh_measures.npz

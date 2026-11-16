@@ -1,0 +1,16 @@
+# environment and caches
+.venv/
+__pycache__/
+*.pyc
+
+# third-party data (PopQA: akariasai/PopQA, test.tsv) — re-download, not redistributed here
+data/
+
+# large binary outputs: lens weights, fitting statistics, files over GitHub's 100 MB limit
+*.pt
+results/phaseA/stats/
+results/phaseA/s0_measures.npz
+
+# unrelated notes kept alongside the project
+external-ideas/
+weights-edit-as-a-tool-docs/

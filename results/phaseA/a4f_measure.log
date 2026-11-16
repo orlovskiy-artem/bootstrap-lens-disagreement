@@ -1,0 +1,14 @@
+206a909829eb8cbc
+[21:19:39] facts results/phaseA/a4f_facts_model.npz (few-shot prompts: True), gate results/phaseA/a4f_gate.json
+[21:19:39] 1979 facts; EleutherAI/pythia-1.4b at fedc38a16eea3bd36a96b906d78d11d2ce18ed79; lens layers [8, 12, 16, 20], K=16
+[21:19:40] float64 decoder vs model head: max |Δ log p| = 1.8e-05
+[21:23:22] forward: 500/1979, 223s
+[21:26:58] forward: 1000/1979, 438s
+[21:30:26] forward: 1500/1979, 647s
+[21:33:52] forward pass done in 852s; model output entropy vs results/phaseA/a4f_facts_model.npz: max |Δ| = 0.00e+00 nats; sink at final 0, at subject 0
+[21:34:49] layer 8: done, 58s
+[21:35:47] layer 12: done, 116s
+[21:36:45] layer 16: done, 173s
+[21:37:43] layer 20: done, 231s
+[21:37:43] checks: decompose() agrees with the fast path to 1e-10 on the first batch of every layer and position; D_h = raw_spread / est_norm to 0.0e+00
+[21:37:43] written results/phaseA/a4f_measures.npz

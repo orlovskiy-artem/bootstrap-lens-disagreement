@@ -1,0 +1,44 @@
+[05:48:58] docstring sha256 41d3b3b4c78b9371
+[05:49:00] test stream: 884 windows from 399 documents (front[1793:2192]); using windows 0-883
+[05:49:06] float64 decoder vs model head: max |Δ log p| = 3.9e-05
+[05:50:38] forward: 128/884 windows, 98s
+[05:52:16] forward: 256/884 windows, 196s
+[05:53:55] forward: 384/884 windows, 295s
+[05:55:33] forward: 512/884 windows, 393s
+[05:57:12] forward: 640/884 windows, 492s
+[05:58:50] forward: 768/884 windows, 590s
+[06:00:20] forward pass: 884 windows (884 with sampled positions), 21216 positions from 398 documents (ids 0-398) in 680s; sink positions: 0.46%
+[06:00:30] model on these positions: perplexity 10.43, top-1 accuracy 0.528, mean entropy 2.315
+[06:03:31] ridge layer 8: mean KL of the single ridge translator 3.9096; D_h vs raw_spread/est_norm max rel 0.0e+00; 181s/layer, ~45 min left
+[06:06:33] ridge layer 9: mean KL of the single ridge translator 3.6873; D_h vs raw_spread/est_norm max rel 0.0e+00; 182s/layer, ~42 min left
+[06:09:34] ridge layer 10: mean KL of the single ridge translator 3.4703; D_h vs raw_spread/est_norm max rel 0.0e+00; 181s/layer, ~39 min left
+[06:12:36] ridge layer 11: mean KL of the single ridge translator 3.1196; D_h vs raw_spread/est_norm max rel 0.0e+00; 182s/layer, ~36 min left
+[06:15:37] ridge layer 12: mean KL of the single ridge translator 2.7494; D_h vs raw_spread/est_norm max rel 0.0e+00; 181s/layer, ~33 min left
+[06:18:40] ridge layer 13: mean KL of the single ridge translator 2.4890; D_h vs raw_spread/est_norm max rel 0.0e+00; 182s/layer, ~30 min left
+[06:21:41] ridge layer 14: mean KL of the single ridge translator 2.1099; D_h vs raw_spread/est_norm max rel 0.0e+00; 182s/layer, ~27 min left
+[06:24:43] ridge layer 15: mean KL of the single ridge translator 1.8939; D_h vs raw_spread/est_norm max rel 0.0e+00; 182s/layer, ~24 min left
+[06:27:45] ridge layer 16: mean KL of the single ridge translator 1.6494; D_h vs raw_spread/est_norm max rel 0.0e+00; 182s/layer, ~21 min left
+[06:30:47] ridge layer 17: mean KL of the single ridge translator 1.2717; D_h vs raw_spread/est_norm max rel 0.0e+00; 182s/layer, ~18 min left
+[06:33:48] ridge layer 18: mean KL of the single ridge translator 0.9938; D_h vs raw_spread/est_norm max rel 0.0e+00; 182s/layer, ~15 min left
+[06:36:51] ridge layer 19: mean KL of the single ridge translator 0.7735; D_h vs raw_spread/est_norm max rel 0.0e+00; 182s/layer, ~12 min left
+[06:39:53] ridge layer 20: mean KL of the single ridge translator 0.6240; D_h vs raw_spread/est_norm max rel 0.0e+00; 182s/layer, ~9 min left
+[06:43:02] KL layer 8: mean KL of the single KL translator 2.5639 (ridge: 3.9096); D_h vs raw_spread/est_norm max rel 0.0e+00
+[06:46:10] KL layer 14: mean KL of the single KL translator 1.3607 (ridge: 2.1099); D_h vs raw_spread/est_norm max rel 0.0e+00
+[06:49:19] KL layer 19: mean KL of the single KL translator 0.6350 (ridge: 0.7735); D_h vs raw_spread/est_norm max rel 0.0e+00
+
+mean KL(model ‖ single translator) per layer
+layer     ridge   KL lens
+    8    3.9096    2.5639
+    9    3.6873 
+   10    3.4703 
+   11    3.1196 
+   12    2.7494 
+   13    2.4890 
+   14    2.1099    1.3607
+   15    1.8939 
+   16    1.6494 
+   17    1.2717 
+   18    0.9938 
+   19    0.7735    0.6350
+   20    0.6240 
+[06:49:21] written results/phaseA/a1_norm_measures.npz
