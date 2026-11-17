@@ -121,7 +121,47 @@ This is the programme's central conceptual liability and is tracked as [R2](docs
 | [`08-one-week-sprint.md`](docs/08-one-week-sprint.md) | **Compressed 7-day plan → arXiv preprint + workshop paper**, with cut list and fallbacks |
 | [`10-epistemic-steering-proposal.md`](docs/10-epistemic-steering-proposal.md) | **On hold (S11).** Proposal and plan: steering epistemic and aleatoric uncertainty separately; hypotheses H7–H10, gates G6–G8 |
 | [`11-artifacts.md`](docs/11-artifacts.md) | By-products A1–A4: what survives the G2 failure. Not interesting enough to lead a paper, still worth keeping |
-| [`12-negative-methods-note.md`](docs/12-negative-methods-note.md) | **Draft note for outside readers.** The negative results on `pythia-410m` and four method notes, self-contained, with how far each cited paper was read. Condensed web page (private): https://claude.ai/artifact/URG8QVPVctYiSF688ddZEe |
+| [`12-negative-methods-note.md`](docs/12-negative-methods-note.md) | **Final note for outside readers.** The negative results on `pythia-410m` and `pythia-1.4b` and four method notes, self-contained, with how far each cited paper was read. Condensed web page (private): https://claude.ai/artifact/URG8QVPVctYiSF688ddZEe |
+| [`references.bib`](docs/references.bib) | BibTeX for every source the note cites, from arXiv, ACL Anthology, DOI and PMLR records |
+
+---
+
+## Materials for a paper
+
+Everything a write-up needs is in this repository except the lens weights and fitting
+statistics (about 9 GB, see below).
+
+- **Text:** [`docs/12-negative-methods-note.md`](docs/12-negative-methods-note.md). Its §8 maps
+  every section to the scripts, outputs and log entry behind it.
+- **Numbers:** every reported value is in a JSON or log under `results/phaseA/`; the
+  per-position measures are in the `*_measures.npz` files there, so any figure can be redrawn
+  without the weights.
+- **Figures** (`results/phaseA/`; PNG, and PDF for the two new ones):
+
+  | Figure | Note section | Made by |
+  |---|---|---|
+  | `s0_summary.png` | §3.1, §3.2, §3.5 | `experiments/s0_analysis.py` |
+  | `s1_summary.png`, `s1_primary_summary.png` | §3.3, §4.1 | `experiments/s1_analysis.py` |
+  | `s5a_summary.png`, `s5b_summary.png` | §3.4 | `experiments/s5a_analysis.py`, `s5b_analysis.py` |
+  | `fig_flag_gains.{png,pdf}` | §3.6 test 5, §3.7, §6 item 2 | `experiments/paper_figures.py` |
+  | `fig_14b_answered.{png,pdf}` | §3.8 | `experiments/paper_figures.py` |
+  | `step4_*.png` | §2 (ensemble construction) | `experiments/step4_decomposition.py` |
+
+  `paper_figures.py` reads saved outputs only and asserts every plotted range against the
+  note's tables. Run it with `.venv/bin/python experiments/paper_figures.py`.
+- **Bibliography:** [`docs/references.bib`](docs/references.bib).
+- **Review trail:** `results/phaseA/review_codex_*.txt` and the research log.
+
+**Data not redistributed here.** PopQA (Mallen et al. 2023) is read from
+`data/popqa/test.tsv`: the `test.tsv` file of the Hugging Face dataset `akariasai/PopQA`. The
+copy used has 14,268 lines and SHA-256
+`9a5227f41bff0e4c331d4a774d946b12f95307892b58f860a9606ef356e6089b`; check a fresh download
+against it before rerunning the fact experiments. The fitting and held-out text is
+`NeelNanda/pile-10k`, downloaded by the scripts.
+
+**Not in the repository:** the five lens weight files (`*.pt`, 4.6 GB) and the 410m fitting
+statistics (`results/phaseA/stats/`, 4.6 GB), and `results/phaseA/s0_measures.npz` (116 MB).
+All three can be rebuilt by the scripts listed in note §8, at a cost of hours of CPU time.
 
 ---
 

@@ -799,5 +799,14 @@ Scripts are in `experiments/`, outputs in `results/phaseA/`, and each log entry 
 The reviews are in `results/phaseA/review_codex_2026-11-11.txt`,
 `results/phaseA/review_codex_2026-11-12.txt`, `results/phaseA/review_codex_2026-11-13.txt` and
 `results/phaseA/review_codex_2026-11-15.txt`.
-The project is not a git repository, so there is no commit hash; the docstring hashes in the
-logs are the only record of which rule text was in force.
+The project was not a git repository while the experiments ran, so there is no commit hash
+for any run; the docstring hashes in the logs are the only record of which rule text was in
+force. Everything was committed afterwards, on 2026-11-16.
+
+**Figures and references (added 2026-11-17).** `experiments/paper_figures.py` draws
+`fig_flag_gains` (§3.6 test 5, §3.7, §6 item 2) and `fig_14b_answered` (§3.8) from the saved
+outputs above, and asserts the plotted ranges against the tables of this note. Panel b of
+`fig_flag_gains` is read from `a1_norm_explore2.log`, the only saved form of the
+cross-entropy gains; its KL column is checked against `a1_norm.json`. The earlier figures are
+listed in the README. BibTeX for every source of §7 is in
+[`references.bib`](references.bib).

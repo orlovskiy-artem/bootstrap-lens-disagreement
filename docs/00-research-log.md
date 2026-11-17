@@ -6,6 +6,33 @@ that" is worthless without a record of *how* we checked and *how reliably*.
 
 ---
 
+## 2026-11-17 — Materials for a paper: two figures, a bibliography, the PopQA checksum
+
+Asked by the project owner after the closing, to fill the gaps between the repository and a
+paper. No experiment was run and nothing was fitted.
+
+- **Figures.** `experiments/paper_figures.py` draws `results/phaseA/fig_flag_gains.{png,pdf}`
+  (note §3.6 test 5, §3.7, §6 item 2: the gains of norm, ensemble, and ensemble beyond the
+  norm for three errors) and `fig_14b_answered.{png,pdf}` (§3.8: primary and S1 partial
+  correlations on `pythia-1.4b`). Sources: `a1_norm.json`, `a1_model_flag.json`,
+  `a1_norm_explore2.log` (the cross-entropy column; its KL column agrees with `a1_norm.json`
+  to the log's rounding at all 39 cells) and `a4f.json`. The script asserts the ranges the
+  note quotes (5a 4.3–8.0%, 5b 1.0–2.7%, 5c 5.8–8.2%, M-i 0.5–1.9%, §3.8 table cells, S1 `D_h`
+  +0.16 to +0.29). All passed. The figures were inspected after rendering.
+- **Bibliography.** `docs/references.bib`, 22 entries: every source of note §7 plus Pythia,
+  the Pile, infini-gram, PopQA and `pile-10k`. Metadata from the arXiv API, the ACL Anthology
+  .bib files, doi.org (ESANN), Crossref (Pearson) and the PMLR page of Gu et al.
+  (PMLR 306:37195–37228); only paper identifiers and titles were sent.
+- **PopQA pinned.** The `test.tsv` used: 14,268 lines, SHA-256 `9a5227f4…356e6089b` (full hash
+  in the README).
+- README gained a "Materials for a paper" section; note §8 gained a paragraph on the figures
+  and the bibliography, and its sentence on git was corrected (the repository was created
+  after the runs, on 2026-11-16).
+- Still outside the repository by decision: the lens weights, the 410m fitting statistics and
+  `s0_measures.npz`.
+
+---
+
 ## 2026-11-16 (closing) — Programme concluded
 
 Decided by the project owner on 2026-11-16, on my recommendation.
