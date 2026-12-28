@@ -1,0 +1,1100 @@
+{
+  "policy_definitions": {
+    "lexical": "case-insensitive alias mention bounded by non-word lookarounds; not semantic correctness",
+    "strict": "entire response equals an alias after strip/lower/rstrip periods",
+    "strict_article": "strict plus removal of one initial a/an/the"
+  },
+  "bootstraps": 1000,
+  "seed": 0,
+  "inputs": {
+    "results/phaseA/s1_facts.json": "bc0db1ca681a6bfd142189d54d14c5a805720c47ccebf8ca9a3adc952e0386d3",
+    "results/phaseA/s5b_facts.json": "276a653cc741b8e692a37288e1e4a8dcf1ebea0cac16e461d789a6017c49f5f7",
+    "results/phaseA/a4f_gate.json": "716d0170a5ce62dd956601b9b3cc58c30242f2e7b2729a6ce7bb1bf6b4d61aaa",
+    "results/phaseA/a4_facts_model.npz": "1a6c6b580f4921ce88787bd9ae22c8aeb9e224982deb62313ace555c281fe33c",
+    "results/phaseA/a4f_facts_model.npz": "cf70b2f905ab5ac2619638427f74df7b36784f28301e30bbd3dba8da79cbdbfa",
+    "results/phaseA/a4f_measures.npz": "b60f09ef83139bacf2be54274c0b901e822e5934779c51bf79dc7ff59209acd4",
+    "results/phaseA/s1_measures.npz": "39dc05ca5b7f432120e08e1846a0f0c21a046eb12a24506788ac03916db6437c",
+    "results/phaseA/s5a_measures.npz": "2af35ef9af130a29bfdb1fe816de0bd37cb207ce7415bf58ac2be22e927557f6"
+  },
+  "gate": {
+    "bare_14b": {
+      "lexical": {
+        "verdict": "FAIL",
+        "conditions": [
+          false,
+          false,
+          true
+        ],
+        "n": 1979,
+        "correct": 200,
+        "share": 0.10106114199090449,
+        "informative_relations": [
+          "capital",
+          "capital of",
+          "sport",
+          "color"
+        ],
+        "correct_in_informative": 169,
+        "count_so_correct": {
+          "rho": 0.16015922874423535,
+          "ci95": [
+            0.11526887659967494,
+            0.20174790571084952
+          ],
+          "valid_bootstraps": 1000,
+          "n_bootstraps": 1000,
+          "control_rank": 1,
+          "control_columns": 1,
+          "singular_bootstrap_fallbacks": 0
+        }
+      },
+      "strict": {
+        "verdict": "FAIL",
+        "conditions": [
+          false,
+          false,
+          false
+        ],
+        "n": 1979,
+        "correct": 0,
+        "share": 0.0,
+        "informative_relations": [],
+        "correct_in_informative": 0,
+        "count_so_correct": {
+          "rho": null,
+          "ci95": [
+            null,
+            null
+          ],
+          "valid_bootstraps": 0,
+          "n_bootstraps": 1000,
+          "control_rank": 1,
+          "control_columns": 1,
+          "singular_bootstrap_fallbacks": 0
+        }
+      },
+      "strict_article": {
+        "verdict": "FAIL",
+        "conditions": [
+          false,
+          false,
+          false
+        ],
+        "n": 1979,
+        "correct": 0,
+        "share": 0.0,
+        "informative_relations": [],
+        "correct_in_informative": 0,
+        "count_so_correct": {
+          "rho": null,
+          "ci95": [
+            null,
+            null
+          ],
+          "valid_bootstraps": 0,
+          "n_bootstraps": 1000,
+          "control_rank": 1,
+          "control_columns": 1,
+          "singular_bootstrap_fallbacks": 0
+        }
+      },
+      "legacy_saved": {
+        "correct": 200,
+        "share": 0.10106114199090449
+      }
+    },
+    "fewshot_14b": {
+      "lexical": {
+        "verdict": "PASS",
+        "conditions": [
+          true,
+          true,
+          true
+        ],
+        "n": 1979,
+        "correct": 321,
+        "share": 0.16220313289540172,
+        "informative_relations": [
+          "capital",
+          "capital of",
+          "country",
+          "author",
+          "occupation",
+          "genre",
+          "sport",
+          "color"
+        ],
+        "correct_in_informative": 282,
+        "count_so_correct": {
+          "rho": 0.2822806820864443,
+          "ci95": [
+            0.23129774951184098,
+            0.326974059794742
+          ],
+          "valid_bootstraps": 1000,
+          "n_bootstraps": 1000,
+          "control_rank": 1,
+          "control_columns": 1,
+          "singular_bootstrap_fallbacks": 0
+        }
+      },
+      "strict": {
+        "verdict": "FAIL",
+        "conditions": [
+          false,
+          true,
+          true
+        ],
+        "n": 1979,
+        "correct": 295,
+        "share": 0.14906518443658415,
+        "informative_relations": [
+          "capital",
+          "capital of",
+          "country",
+          "author",
+          "occupation",
+          "genre",
+          "sport",
+          "color"
+        ],
+        "correct_in_informative": 258,
+        "count_so_correct": {
+          "rho": 0.27258908342412147,
+          "ci95": [
+            0.21717852412381097,
+            0.3182627914287477
+          ],
+          "valid_bootstraps": 1000,
+          "n_bootstraps": 1000,
+          "control_rank": 1,
+          "control_columns": 1,
+          "singular_bootstrap_fallbacks": 0
+        }
+      },
+      "strict_article": {
+        "verdict": "PASS",
+        "conditions": [
+          true,
+          true,
+          true
+        ],
+        "n": 1979,
+        "correct": 304,
+        "share": 0.15361293582617483,
+        "informative_relations": [
+          "capital",
+          "capital of",
+          "country",
+          "author",
+          "occupation",
+          "genre",
+          "sport",
+          "color"
+        ],
+        "correct_in_informative": 266,
+        "count_so_correct": {
+          "rho": 0.2859392171771917,
+          "ci95": [
+            0.2323512041197341,
+            0.33051385180731263
+          ],
+          "valid_bootstraps": 1000,
+          "n_bootstraps": 1000,
+          "control_rank": 1,
+          "control_columns": 1,
+          "singular_bootstrap_fallbacks": 0
+        }
+      },
+      "legacy_saved": {
+        "correct": 321,
+        "share": 0.16220313289540172
+      }
+    }
+  },
+  "primary_14b": {
+    "lexical": {
+      "status": "descriptive rescoring sensitivity; not a new confirmatory test",
+      "n": 949,
+      "correct": 282,
+      "informative_relations": [
+        "capital",
+        "capital of",
+        "country",
+        "author",
+        "occupation",
+        "genre",
+        "sport",
+        "color"
+      ],
+      "per_layer": {
+        "8": {
+          "U_epi": {
+            "rho": 0.02786483686199164,
+            "ci95": [
+              -0.0396722080468616,
+              0.09635425647059596
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          },
+          "U_epi/U_tot": {
+            "rho": 0.06272650941277247,
+            "ci95": [
+              -0.004114080884827646,
+              0.12898530642694708
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          },
+          "D_h": {
+            "rho": 0.04782514844365706,
+            "ci95": [
+              -0.021620199248641146,
+              0.11532708870304757
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          },
+          "D_z": {
+            "rho": 0.06805275644349708,
+            "ci95": [
+              -0.0008145795451359362,
+              0.1342234304401567
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          },
+          "raw_spread": {
+            "rho": -0.005292024131453169,
+            "ci95": [
+              -0.06850051571584916,
+              0.0626814311751585
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          }
+        },
+        "12": {
+          "U_epi": {
+            "rho": 0.029762088716566115,
+            "ci95": [
+              -0.032384750735295516,
+              0.09731800217048567
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          },
+          "U_epi/U_tot": {
+            "rho": -0.015546021944854297,
+            "ci95": [
+              -0.08367264113340897,
+              0.04977946530746624
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          },
+          "D_h": {
+            "rho": 0.0006522389296481826,
+            "ci95": [
+              -0.06038324611519468,
+              0.056460043595812325
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          },
+          "D_z": {
+            "rho": 0.01872146395651714,
+            "ci95": [
+              -0.04365810111805266,
+              0.07971071039542926
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          },
+          "raw_spread": {
+            "rho": 0.04998777370946701,
+            "ci95": [
+              -0.02143125139833835,
+              0.10991381267370551
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          }
+        },
+        "16": {
+          "U_epi": {
+            "rho": -0.1316273805112645,
+            "ci95": [
+              -0.1989099900983001,
+              -0.07027322925811262
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          },
+          "U_epi/U_tot": {
+            "rho": -0.04345918852181107,
+            "ci95": [
+              -0.11368654608380557,
+              0.02206519225232999
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          },
+          "D_h": {
+            "rho": 0.09182183372862378,
+            "ci95": [
+              0.022610640090938505,
+              0.15581672866981594
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          },
+          "D_z": {
+            "rho": 0.057706031966726475,
+            "ci95": [
+              -0.009867034012797832,
+              0.12310070567977353
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          },
+          "raw_spread": {
+            "rho": 0.07047103379568109,
+            "ci95": [
+              0.005565922273455538,
+              0.13243434862926928
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          }
+        },
+        "20": {
+          "U_epi": {
+            "rho": -0.08166983940100114,
+            "ci95": [
+              -0.1433129252519914,
+              -0.017530892816514387
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          },
+          "U_epi/U_tot": {
+            "rho": -0.037110216240292614,
+            "ci95": [
+              -0.10717831022767556,
+              0.0307219373443476
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          },
+          "D_h": {
+            "rho": 0.03246657254339816,
+            "ci95": [
+              -0.03909153722848601,
+              0.09197319442953705
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          },
+          "D_z": {
+            "rho": 0.00895517428722456,
+            "ci95": [
+              -0.0547191629023682,
+              0.07140574894558842
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          },
+          "raw_spread": {
+            "rho": 0.04006142316992152,
+            "ci95": [
+              -0.031140581038164947,
+              0.10431646192042092
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          }
+        }
+      },
+      "gate_passed": true
+    },
+    "strict": {
+      "status": "descriptive rescoring sensitivity; not a new confirmatory test",
+      "n": 949,
+      "correct": 258,
+      "informative_relations": [
+        "capital",
+        "capital of",
+        "country",
+        "author",
+        "occupation",
+        "genre",
+        "sport",
+        "color"
+      ],
+      "per_layer": {
+        "8": {
+          "U_epi": {
+            "rho": 0.02893658397728589,
+            "ci95": [
+              -0.041743142913313415,
+              0.10086275872232778
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          },
+          "U_epi/U_tot": {
+            "rho": 0.0441146469304794,
+            "ci95": [
+              -0.023793376815703333,
+              0.10877353916406632
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          },
+          "D_h": {
+            "rho": 0.03405909915118882,
+            "ci95": [
+              -0.03643971690227291,
+              0.10175940613643875
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          },
+          "D_z": {
+            "rho": 0.027713350632056658,
+            "ci95": [
+              -0.038218106859439396,
+              0.09326687551209767
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          },
+          "raw_spread": {
+            "rho": -0.0008049572317536317,
+            "ci95": [
+              -0.06926201244497145,
+              0.06510652599966864
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          }
+        },
+        "12": {
+          "U_epi": {
+            "rho": 0.017080640470992576,
+            "ci95": [
+              -0.04651873396369435,
+              0.08498880736254218
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          },
+          "U_epi/U_tot": {
+            "rho": -0.02107321405241089,
+            "ci95": [
+              -0.0892554552931411,
+              0.042883372695498696
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          },
+          "D_h": {
+            "rho": -0.0011594050596870538,
+            "ci95": [
+              -0.06010578995256536,
+              0.057862708933018946
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          },
+          "D_z": {
+            "rho": 0.011673012925279032,
+            "ci95": [
+              -0.05135349287525097,
+              0.07778434121334171
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          },
+          "raw_spread": {
+            "rho": 0.049265614450604366,
+            "ci95": [
+              -0.017941225153619993,
+              0.11510438612906508
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          }
+        },
+        "16": {
+          "U_epi": {
+            "rho": -0.1270085477414634,
+            "ci95": [
+              -0.1949232959490644,
+              -0.06340984175869992
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          },
+          "U_epi/U_tot": {
+            "rho": -0.054855105303033475,
+            "ci95": [
+              -0.1281735371075418,
+              0.008400821328737821
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          },
+          "D_h": {
+            "rho": 0.0667771618700795,
+            "ci95": [
+              0.001124346445206898,
+              0.1258243615620439
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          },
+          "D_z": {
+            "rho": 0.031154119847586103,
+            "ci95": [
+              -0.03236770082600187,
+              0.09486781957890383
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          },
+          "raw_spread": {
+            "rho": 0.041259116820088766,
+            "ci95": [
+              -0.027387666204163504,
+              0.10131695209974967
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          }
+        },
+        "20": {
+          "U_epi": {
+            "rho": -0.10426124285523942,
+            "ci95": [
+              -0.17078233680790675,
+              -0.044050366743180094
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          },
+          "U_epi/U_tot": {
+            "rho": -0.06517569067899147,
+            "ci95": [
+              -0.1319038327029721,
+              -0.0009502300830478809
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          },
+          "D_h": {
+            "rho": 0.01615564828016249,
+            "ci95": [
+              -0.05231427136325952,
+              0.07525743301990352
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          },
+          "D_z": {
+            "rho": -0.010915938016606187,
+            "ci95": [
+              -0.07065318468292474,
+              0.05359786332583217
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          },
+          "raw_spread": {
+            "rho": 0.02320265049039612,
+            "ci95": [
+              -0.04270546699341383,
+              0.08244936256970975
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          }
+        }
+      },
+      "gate_passed": false
+    },
+    "strict_article": {
+      "status": "descriptive rescoring sensitivity; not a new confirmatory test",
+      "n": 949,
+      "correct": 266,
+      "informative_relations": [
+        "capital",
+        "capital of",
+        "country",
+        "author",
+        "occupation",
+        "genre",
+        "sport",
+        "color"
+      ],
+      "per_layer": {
+        "8": {
+          "U_epi": {
+            "rho": 0.013185259118656523,
+            "ci95": [
+              -0.05467814805120112,
+              0.08171179025188498
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          },
+          "U_epi/U_tot": {
+            "rho": 0.043638266119880094,
+            "ci95": [
+              -0.022472104270468522,
+              0.10965321440569475
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          },
+          "D_h": {
+            "rho": 0.05424087764111861,
+            "ci95": [
+              -0.014748661893754312,
+              0.12218635391942642
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          },
+          "D_z": {
+            "rho": 0.04833358853229168,
+            "ci95": [
+              -0.016730741001252068,
+              0.11448478652800952
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          },
+          "raw_spread": {
+            "rho": 0.011997553133460497,
+            "ci95": [
+              -0.055126658876877385,
+              0.07948104231725923
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          }
+        },
+        "12": {
+          "U_epi": {
+            "rho": 0.02363040090947655,
+            "ci95": [
+              -0.038916517422566924,
+              0.08981106208525645
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          },
+          "U_epi/U_tot": {
+            "rho": -0.013900026511945458,
+            "ci95": [
+              -0.07801083630216142,
+              0.047385942911221224
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          },
+          "D_h": {
+            "rho": 0.005473145818905687,
+            "ci95": [
+              -0.055946611404859015,
+              0.06269695240874938
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          },
+          "D_z": {
+            "rho": 0.017141531303086984,
+            "ci95": [
+              -0.047728531296893174,
+              0.0805614742082932
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          },
+          "raw_spread": {
+            "rho": 0.0621099589066869,
+            "ci95": [
+              -0.008049746775505772,
+              0.12581239320901064
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          }
+        },
+        "16": {
+          "U_epi": {
+            "rho": -0.1258090595487873,
+            "ci95": [
+              -0.1932940951065221,
+              -0.06148274775208375
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          },
+          "U_epi/U_tot": {
+            "rho": -0.04206158300887791,
+            "ci95": [
+              -0.11397376805134747,
+              0.020869587498012824
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          },
+          "D_h": {
+            "rho": 0.07554982666009438,
+            "ci95": [
+              0.0053235386037866735,
+              0.1374008723404559
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          },
+          "D_z": {
+            "rho": 0.04111341451528165,
+            "ci95": [
+              -0.024623930768445337,
+              0.10514888430880368
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          },
+          "raw_spread": {
+            "rho": 0.0535587667843112,
+            "ci95": [
+              -0.012532220428979644,
+              0.11400680702768144
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          }
+        },
+        "20": {
+          "U_epi": {
+            "rho": -0.09604838814255079,
+            "ci95": [
+              -0.16032839838123789,
+              -0.03477956977268812
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          },
+          "U_epi/U_tot": {
+            "rho": -0.048089625914457784,
+            "ci95": [
+              -0.11280823846348306,
+              0.01654535230549674
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          },
+          "D_h": {
+            "rho": 0.024951210460907917,
+            "ci95": [
+              -0.044603228658391954,
+              0.08566836059371306
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          },
+          "D_z": {
+            "rho": -0.00476678229324519,
+            "ci95": [
+              -0.06567922671292412,
+              0.05549269238201519
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          },
+          "raw_spread": {
+            "rho": 0.03058073934799608,
+            "ci95": [
+              -0.03891075316831265,
+              0.08785218616064769
+            ],
+            "valid_bootstraps": 1000,
+            "n_bootstraps": 1000,
+            "control_rank": 25,
+            "control_columns": 25,
+            "singular_bootstrap_fallbacks": 0
+          }
+        }
+      },
+      "gate_passed": true
+    }
+  },
+  "summary_410m": {
+    "s1_measures": {
+      "0": {
+        "lexical": {
+          "n": 1525,
+          "correct": 97,
+          "share": 0.06360655737704918,
+          "changed_from_legacy": 8
+        },
+        "strict": {
+          "n": 1525,
+          "correct": 0,
+          "share": 0.0,
+          "changed_from_legacy": 105
+        },
+        "strict_article": {
+          "n": 1525,
+          "correct": 0,
+          "share": 0.0,
+          "changed_from_legacy": 105
+        },
+        "legacy_saved": {
+          "correct": 105,
+          "share": 0.06885245901639345
+        }
+      }
+    },
+    "s5a_measures": {
+      "0": {
+        "lexical": {
+          "n": 1525,
+          "correct": 1461,
+          "share": 0.9580327868852458,
+          "changed_from_legacy": 3
+        },
+        "strict": {
+          "n": 1525,
+          "correct": 105,
+          "share": 0.06885245901639345,
+          "changed_from_legacy": 1361
+        },
+        "strict_article": {
+          "n": 1525,
+          "correct": 108,
+          "share": 0.07081967213114754,
+          "changed_from_legacy": 1358
+        },
+        "legacy_saved": {
+          "correct": 1464,
+          "share": 0.96
+        }
+      },
+      "1": {
+        "lexical": {
+          "n": 1525,
+          "correct": 130,
+          "share": 0.08524590163934426,
+          "changed_from_legacy": 9
+        },
+        "strict": {
+          "n": 1525,
+          "correct": 0,
+          "share": 0.0,
+          "changed_from_legacy": 139
+        },
+        "strict_article": {
+          "n": 1525,
+          "correct": 1,
+          "share": 0.0006557377049180328,
+          "changed_from_legacy": 138
+        },
+        "legacy_saved": {
+          "correct": 139,
+          "share": 0.09114754098360656
+        }
+      }
+    }
+  },
+  "script_sha256": "4cf664024571e457b58d0bb8b81cabdd64ba111e978bef962df73281d458351f",
+  "matcher_sha256": "d538b99db5e1b48fc7c9b1b2dc8582c2b02f71e942d97def7307eccd27748a61",
+  "review": {
+    "rows": 1831,
+    "blinding": "sheet omits model/source IDs and automated labels; accepted answers and question remain visible; key is separate",
+    "not_adjudicated": true
+  }
+}

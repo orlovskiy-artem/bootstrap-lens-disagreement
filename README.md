@@ -1,5 +1,30 @@
 # Bayesian Lens
 
+## Current checked workflow (28 December 2026)
+
+The corrected saved-input baseline is `corrected-saved-inputs-v1`. Start with
+[the reproduction guide](docs/REPRODUCING.md), which identifies the required
+inputs, reference environment, full test collection and isolated analysis runs.
+
+```sh
+.venv/bin/python tools/run_tests.py
+.venv/bin/python tools/reproduce.py check
+.venv/bin/python tools/reproduce.py verify
+# Full CPU reanalysis of saved measurements; takes longer:
+.venv/bin/python tools/reproduce.py rebuild
+```
+
+No manual `PYTHONPATH` is needed. The full test command includes the six numerical
+checks missed by plain unittest discovery. Corrected numerical artifacts live
+in `reproduction/baseline/`; historical `results/phaseA/` files stay unchanged.
+The two author-held/external inputs are documented in the guide. Publication
+directories remain local and ignored.
+
+The research narrative below records the original programme and its historical
+results. For the retrospective corrections, see [REVISION.md](REVISION.md).
+
+---
+
 **Depth-resolved epistemic uncertainty in transformer language models.**
 
 A research programme on putting a *posterior* over the tuned lens, decomposing an LLM's internal

@@ -1,0 +1,70 @@
+{
+  "policy": "document-folds-with-shared-context-window-training-purge-v1",
+  "folds": [
+    {
+      "fold": 0,
+      "train_before": 17911,
+      "train_after": 16632,
+      "purged_rows": 1279,
+      "test_rows": 3305,
+      "train_documents": 277,
+      "test_documents": 80,
+      "train_windows": 693,
+      "test_windows": 191,
+      "shared_windows_after": 0,
+      "shared_documents_after": 0
+    },
+    {
+      "fold": 1,
+      "train_before": 16810,
+      "train_after": 15360,
+      "purged_rows": 1450,
+      "test_rows": 4406,
+      "train_documents": 273,
+      "test_documents": 80,
+      "train_windows": 640,
+      "test_windows": 244,
+      "shared_windows_after": 0,
+      "shared_documents_after": 0
+    },
+    {
+      "fold": 2,
+      "train_before": 16178,
+      "train_after": 14928,
+      "purged_rows": 1250,
+      "test_rows": 5038,
+      "train_documents": 277,
+      "test_documents": 80,
+      "train_windows": 622,
+      "test_windows": 262,
+      "shared_windows_after": 0,
+      "shared_documents_after": 0
+    },
+    {
+      "fold": 3,
+      "train_before": 16428,
+      "train_after": 14928,
+      "purged_rows": 1500,
+      "test_rows": 4788,
+      "train_documents": 273,
+      "test_documents": 80,
+      "train_windows": 622,
+      "test_windows": 262,
+      "shared_windows_after": 0,
+      "shared_documents_after": 0
+    },
+    {
+      "fold": 4,
+      "train_before": 17537,
+      "train_after": 16128,
+      "purged_rows": 1409,
+      "test_rows": 3679,
+      "train_documents": 279,
+      "test_documents": 80,
+      "train_windows": 672,
+      "test_windows": 212,
+      "shared_windows_after": 0,
+      "shared_documents_after": 0
+    }
+  ]
+}

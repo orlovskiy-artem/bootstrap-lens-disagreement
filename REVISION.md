@@ -18,42 +18,29 @@ All paths below are relative to revision_results unless indicated. Gains are pro
 - **1.4B, Fig. 3.** Bare prompts failed at 200/1,979. Few-shot results were 321/1,979 (16.22%), 295/1,979 (14.91%) and 304/1,979 (15.36%) for lexical, whole-line and article-normalized whole-line matching. The middle variant failed the 15% condition. Retain all variants as descriptive, with the historical rule identified. Each has eight informative relations and 949 eligible facts. A measure needs at least three of four correlations at or above +0.10 with lower bound above zero, or at or below −0.10 with upper bound below zero. None qualified. The aggregate code counts qualifying measures by direction and separately checks raw spread. Its label NOTHING means no strong measure qualified. Equivalence was never tested.
 - **Sensitivity.** See scoring/corrected/sensitivities.json for all three sets of adjusted estimates, corrected subject controls (S3), original substring comparator (S4), exclusion of scored demonstration-object matches (S7), the fixed historical answer-overlap screen (S8) and eight leave-one-relation-out runs (S9). S7 excluded 78, 77 and 78 responses respectively. It conditions on successes. S8 excluded 249 and left 616 eligible facts with 171, 157 and 164 hits respectively. The historical S8 correlations +0.109, −0.109, −0.129 reverse sign. None of these exclusions changed the primary classification. Matching a demonstration object cannot establish copying.
 
-## Reproduce using the Spark worktree
+## Current reproduction workflow
 
-The private package contains the patch, changed sources and derived evidence. It excludes weights, large original arrays and third-party raw data. The saved-input analysis requires the original checkout, including the ignored s0_measures.npz and data/popqa/test.tsv. Model weights are unnecessary for these commands. Inputs are checked against revision_checks/inputs.json. Environment details are in revision_results/environment.json. The original module specifications document historical behavior. Current code changes are retrospective.
-
-From the revised checkout, check existing results with the following commands.
-
-```sh
-set -eu
-export PYTHONPATH="$PWD/src" PYTHONDONTWRITEBYTECODE=1 HF_HUB_OFFLINE=1
-export OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 MPLBACKEND=Agg
-PY=../bayesian-lens/.venv/bin/python
-for suite in scoring training_provenance purged_window_folds factual_controls
-do
-    "$PY" -B -m unittest discover -s tests -p "test_${suite}.py"
-done
-"$PY" -B revision_checks/verify_revision.py
-"$PY" -B experiments/replay_factual_sensitivities.py
-```
-
-For a new run, use a separate checkout with those inputs and a fresh revision_results directory. Use the same exports and adjust PY for the checkout location. These scripts regenerate derived files.
+The original scientific scripts and the evidence descriptions above are retained.
+Use [docs/REPRODUCING.md](docs/REPRODUCING.md) for the supported commands.
+The corrected numerical baseline is now tracked under `reproduction/baseline/`,
+separately from the historical `results/phaseA/` outputs and private reviewer material.
 
 ```sh
-mkdir -p revision_results/validation
-for name in a1_utility a1_utility_sensitivity a1_fresh_analysis a1_fresh_explore
-do
-    "$PY" -B "experiments/$name.py" > "revision_results/$name.log"
-done
-"$PY" -B experiments/rescore_cached_facts.py --out revision_results/scoring/corrected --bootstraps 1000
-for name in early assays facts risks blocks
-do
-    "$PY" -B "revision_checks/$name.py" > "revision_results/validation/$name.json"
-done
-"$PY" -B revision_checks/verify_revision.py
-"$PY" -B experiments/replay_factual_sensitivities.py
-"$PY" -B paper-soi/build/make_figures.py
-"$PY" -B paper-soi/build/build_docx.py
+.venv/bin/python tools/run_tests.py
+.venv/bin/python tools/reproduce.py check
+.venv/bin/python tools/reproduce.py verify
+# Complete reanalysis from saved measurements, without model training:
+.venv/bin/python tools/reproduce.py rebuild
 ```
 
-The Word builder also needs the journal template at paper-soi/journal-requirements/article_template_soi_engl.docx. The manuscript text and tables are curated. Check them again after any changes to the outputs. The Ukrainian document is a separate author-review translation with translated captions and notes for English figures. No new lens training or complete generation run was performed. These checks cannot certify historical preregistration, the absence of every error or anyone's intent.
+These commands work from the main checkout. Another checkout can use its own
+Python environment and `--inputs-root /path/to/bayesian-lens` to find the saved
+measurements. They do not need the separate revised worktree or manuscript files.
+The full rebuild runs the same analysis and validation scripts, with unchanged
+scoring, folds, seeds, bootstrap counts and layer criteria. Each run writes only
+to a fresh isolated output directory and compares its numerical artifacts with
+the fixed baseline.
+
+Private human-review sheets and keys remain outside Git. Journal templates,
+Word/PDF exports and manuscript builders are optional local publication tooling;
+they are intentionally excluded from this experimental reproduction workflow.

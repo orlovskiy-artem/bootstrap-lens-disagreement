@@ -1,0 +1,32 @@
+{
+  "input_files": 42,
+  "matched_scalars": 255,
+  "max_abs_error": 9.43689570931383e-16,
+  "strong_layers": {
+    "1": 13,
+    "2": 13,
+    "3": 13,
+    "4a": 12,
+    "4b": 0
+  },
+  "risk_comparisons": {
+    "R_gain": 351,
+    "R_risk": 351,
+    "M_gain": 351,
+    "M_risk": 351,
+    "table4": 36
+  },
+  "risk_error": {
+    "R_gain": 4.440892098500626e-16,
+    "R_risk": 4.440892098500626e-16,
+    "M_gain": 0.0,
+    "M_risk": 0.0,
+    "table4": 2.220446049250313e-16
+  },
+  "fewshot_gate": {
+    "lexical": true,
+    "strict": false,
+    "strict_article": true
+  },
+  "same_direction_passes": 0
+}
