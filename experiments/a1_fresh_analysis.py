@@ -94,6 +94,9 @@ import os
 import numpy as np
 from scipy.stats import spearmanr
 
+from pathlib import Path
+from purged_window_folds import analysis_splits, fold_diagnostics, write_diagnostics
+
 import a1_utility as U
 from a1_utility import (BASE, FULL, N_FOLDS, QS, R2_TOL, SETS, doc_weights, fit, fmt_g, gain,
                         kept_mask, layer_features, load_natural, make_folds, part1_layer, predict,
@@ -151,6 +154,7 @@ def load_fresh(path, counts):
         a[k] = arr
     a["log_count"] = np.log1p(counts[z["token"]].astype(np.float64))
     a["model_ent"] = z["model_ent"].astype(np.float64)
+    a["_window"] = z["window"].copy()
     return a, z["doc"], z["window"]
 
 
@@ -227,14 +231,14 @@ def part_a_layer(s0, fr, l, boot):
 
 # ---------------------------------------------------------------- Part B
 
-def crossfit(feats, cols, y, doc, fold):
+def crossfit(feats, cols, y, doc, fold, window=None):
     """Out-of-fold scores, as in a1_utility.part1_layer, with check 2."""
     n = len(y)
     pred = np.full(n, np.nan)
     scored_by = np.full(n, -1)
     r2_in = []
-    for k in range(N_FOLDS):
-        train, test = fold != k, fold == k
+    for train, test, diagnostic in analysis_splits(doc, fold, window):
+        k = diagnostic["fold"]
         assert not np.intersect1d(doc[train], doc[test]).size                       # check 2
         beta, r = fit(feats, cols, y, train)
         pred[test] = predict(feats, cols, train, beta, {c: feats[c][test] for c in cols})
@@ -251,7 +255,7 @@ def part_b_layer(fr, l, doc, fold, rand_score, boot):
     for t, y in targets_b(fr, l).items():
         scores, r2_in = {}, {}
         for name, cols in SETS_B.items():
-            scores[name], r2_in[name] = crossfit(feats, cols, y, doc, fold)
+            scores[name], r2_in[name] = crossfit(feats, cols, y, doc, fold, window=fr["_window"])
         for name in SINGLES_B:
             scores[name] = feats[name]
         scores["random"] = rand_score
@@ -446,7 +450,7 @@ def main():
     ap.add_argument("--fresh", default="results/phaseA/a1_fresh_measures.npz")
     ap.add_argument("--s0-dir", default="results/phaseA",
                     help="holds s0_measures.npz, s0_leverage.npz, token_counts_fit_docs.npy")
-    ap.add_argument("--json", default="results/phaseA/a1_fresh.json")
+    ap.add_argument("--json", default="revision_results/splits/a1_fresh.json")
     args = ap.parse_args()
 
     here = os.path.dirname(os.path.abspath(__file__))
@@ -463,6 +467,7 @@ def main():
     fr, doc, window = load_fresh(args.fresh, counts)
 
     # check 1
+    assert not np.intersect1d(window, s0["_window"]).size, "S0 and fresh contextual windows overlap"
     assert not np.isin(doc, np.unique(s0_doc)).any(), "check 1: a fresh document id occurs in S0"
     assert (window >= FIRST_FRESH).all(), "check 1: a fresh window index is below 1152"
 
@@ -513,11 +518,14 @@ def main():
     labels[title] = print_comparison(title, res_reg, "T1", 0.2, "FULL", "BASE", "G_FULL", LABELS_B)
     print_descriptive(res_b)
 
-    out = dict(docstring_sha256=hashes, n=n, n_docs=n_docs, n_windows=len(np.unique(window)),
+    diagnostics = fold_diagnostics(doc, window, fold)
+    write_diagnostics(str(Path(args.json).with_suffix(".folds.json")), diagnostics)
+    out = dict(fold_diagnostics=diagnostics, docstring_sha256=hashes, n=n, n_docs=n_docs, n_windows=len(np.unique(window)),
                n_s0=len(s0_doc), layers=LAYERS, qs=list(QS), levels=[list(x) for x in LEVELS],
                min_r2_margin=min_margin, labels=labels,
                part_a={str(l): res_a[l] for l in LAYERS}, part_b={str(l): res_b[l] for l in LAYERS},
                part_b_registered={str(l): res_reg[l] for l in LAYERS})
+    Path(args.json).parent.mkdir(parents=True, exist_ok=True)
     with open(args.json, "w") as f:
         json.dump(clean(out), f, indent=1, allow_nan=False)
     print(f"\nwritten {args.json}")

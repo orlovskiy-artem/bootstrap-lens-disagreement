@@ -68,6 +68,7 @@ import time
 import numpy as np
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
+from bayeslens.provenance import pinned_revision, validate_lens_revision
 
 from a1_fresh_measure import KEYS, read_single
 from bayeslens.corpus import HELDOUT_DOCS, doc_order, windows_from_docs
@@ -144,11 +145,13 @@ def main():
     doc_hash = hashlib.sha256(__doc__.encode()).hexdigest()[:16]
     log(f"docstring sha256 {doc_hash}")
 
-    tok = AutoTokenizer.from_pretrained(MODEL)
-    model = AutoModelForCausalLM.from_pretrained(MODEL, dtype=torch.float32).eval()
+    tok = AutoTokenizer.from_pretrained(MODEL, revision=pinned_revision(MODEL))
+    model = AutoModelForCausalLM.from_pretrained(MODEL, revision=pinned_revision(MODEL), dtype=torch.float32).eval()
     dec = Decoder(model)
     lens = LensEnsemble.load(LENS)
+    validate_lens_revision(lens.meta, MODEL, pinned_revision(MODEL))
     kl_lens = LensEnsemble.load(args.kl_lens)
+    validate_lens_revision(kl_lens.meta, MODEL, pinned_revision(MODEL))
     assert lens.meta["docs_used"] == FIRST_DOC
     assert list(kl_lens.meta["layers"]) == KL_LAYERS and kl_lens.n_layers == 3 and kl_lens.k == 16
     n_layers = lens.n_layers

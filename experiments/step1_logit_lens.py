@@ -74,6 +74,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="EleutherAI/pythia-410m")
     ap.add_argument("--device", default="cpu", help="cpu (default, polite) or cuda")
+    ap.add_argument("--revision", default=None)
     args = ap.parse_args()
 
     if args.device == "cuda":
@@ -81,8 +82,10 @@ def main():
         preflight(need_gpu_gib=4)
 
     print(f"Loading {args.model} on {args.device} ...")
-    tokenizer = AutoTokenizer.from_pretrained(args.model)
-    model = AutoModelForCausalLM.from_pretrained(args.model, dtype=torch.float32)
+    from bayeslens.provenance import pinned_revision
+    revision = pinned_revision(args.model, args.revision)
+    tokenizer = AutoTokenizer.from_pretrained(args.model, revision=revision)
+    model = AutoModelForCausalLM.from_pretrained(args.model, revision=revision, dtype=torch.float32)
     model.to(args.device).eval()
     n_layers = model.config.num_hidden_layers
     print(f"  {n_layers} layers, d={model.config.hidden_size}, "

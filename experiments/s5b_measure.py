@@ -133,6 +133,7 @@ from collections import Counter
 import numpy as np
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
+from bayeslens.provenance import pinned_revision, validate_lens_revision
 
 from bayeslens.hooks import ResidualTap
 from bayeslens.lens.ensemble import LensEnsemble
@@ -313,6 +314,7 @@ def extras(lens, h_l, h_last, layer):
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--revision", default=None, help="Immutable model/tokenizer commit (verified 410M revision by default)")
     ap.add_argument("--model", default="EleutherAI/pythia-410m")
     ap.add_argument("--candidates", default="results/phaseA/s5b_candidates.json")
     ap.add_argument("--lens", default="results/phaseA/lens_K16_m32_seed0.pt")
@@ -331,7 +333,7 @@ def main():
 
     spec = json.load(open(args.candidates))
     templates = spec["templates"]
-    tok = AutoTokenizer.from_pretrained(args.model)
+    tok = AutoTokenizer.from_pretrained(args.model, revision=pinned_revision(args.model, args.revision))
     facts, stats = Pairing(tok, templates).build(spec["candidates"], args.per_relation, seed=1)
     report_pairing(facts, stats)
     if args.pairs_only:
@@ -346,9 +348,10 @@ def main():
         facts = keep
     n, nc = len(facts), len(CONDS)
 
-    model = AutoModelForCausalLM.from_pretrained(args.model, dtype=torch.float32).eval()
+    model = AutoModelForCausalLM.from_pretrained(args.model, revision=pinned_revision(args.model, args.revision), dtype=torch.float32).eval()
     dec = Decoder(model)
     lens = LensEnsemble.load(args.lens)
+    validate_lens_revision(lens.meta, args.model, pinned_revision(args.model, args.revision))
     n_layers = lens.n_layers
 
     # ---- 1. one forward pass per prompt; keep the two read positions ------------

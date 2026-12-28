@@ -50,6 +50,12 @@ source set and relation). No hidden states are stored.
 
 from __future__ import annotations
 
+# SCORING REVISION: historical docstring above is retained as archival specification.
+# New runs use punctuation-safe lexical matching and separate legacy/strict labels.
+# Defaults target revision_results/scoring/, leaving phaseA artifacts untouched.
+from pathlib import Path
+from bayeslens.scoring import (score, matched_answers, lexical_match, legacy_substring, legacy_whole_words)
+
 import argparse
 import hashlib
 import json
@@ -73,6 +79,7 @@ N_BOOT, SEED = 1000, 0
 
 class Tee:
     def __init__(self, path):
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
         self.f = open(path, "w")
         self.out = sys.stdout
 
@@ -91,17 +98,21 @@ def log(msg):
 
 def whole_words(ans, text):
     """``ans`` occurs in ``text`` between regex word boundaries, ignoring case."""
-    return re.search(r"\b" + re.escape(ans) + r"\b", text, flags=re.IGNORECASE) is not None
+    return lexical_match(ans, text)
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--threads", type=int, default=16)
     ap.add_argument("--limit", type=int, default=None, help="first N facts per set (smoke test)")
-    ap.add_argument("--log", default="results/phaseA/a4_gate.log")
-    ap.add_argument("--json", default="results/phaseA/a4_gate.json")
-    ap.add_argument("--npz", default="results/phaseA/a4_facts_model.npz")
+    ap.add_argument("--log", default="revision_results/scoring/a4_gate.log")
+    ap.add_argument("--json", default="revision_results/scoring/a4_gate.json")
+    ap.add_argument("--npz", default="revision_results/scoring/a4_facts_model.npz")
     args = ap.parse_args()
+    for output in (args.log, args.json, args.npz):
+        if Path(output).exists():
+            raise SystemExit("Output exists; choose new output paths; archived runs must not be overwritten.")
+        Path(output).parent.mkdir(parents=True, exist_ok=True)
     sys.stdout = Tee(args.log)
     print(hashlib.sha256(__doc__.encode("utf-8")).hexdigest()[:16], flush=True)
     torch.set_num_threads(min(args.threads, 16))
@@ -121,15 +132,15 @@ def main():
     log(f"facts: {n} " + str(by_set))
 
     # ---- model -----------------------------------------------------------------------
-    tok = AutoTokenizer.from_pretrained(MODEL)
-    model = AutoModelForCausalLM.from_pretrained(MODEL, dtype=torch.float32).eval()
+    tok = AutoTokenizer.from_pretrained(MODEL, revision="fedc38a16eea3bd36a96b906d78d11d2ce18ed79")
+    model = AutoModelForCausalLM.from_pretrained(MODEL, revision="fedc38a16eea3bd36a96b906d78d11d2ce18ed79", dtype=torch.float32).eval()
     commit = getattr(model.config, "_commit_hash", None)
     log(f"model {MODEL} at commit {commit}; {sum(p.numel() for p in model.parameters()) / 1e9:.3f}B "
         f"parameters, {model.config.num_hidden_layers} layers, width {model.config.hidden_size}, "
         f"float32, CPU, {torch.get_num_threads()} threads")
 
     first = lambda s: tok(" " + s.strip(), add_special_tokens=False)["input_ids"][0]
-    cols = {k: np.zeros(n) for k in ("correct", "correct_sub", "model_ent", "model_pmax",
+    cols = {k: np.zeros(n) for k in ("correct", "correct_sub", "correct_legacy", "correct_strict", "correct_strict_article", "model_ent", "model_pmax",
                                      "logp_obj", "obj_top1", "n_prompt_tok")}
     top_tok = np.zeros(n, dtype=np.int64)
     gens, t0 = [], time.time()
@@ -145,7 +156,10 @@ def main():
         answers = [a for a in f["answers"] if len(a) > 1]
         gold = first(f["obj"])
         row = dict(
-            correct=float(any(whole_words(a, text) for a in answers)),
+            correct=float(score(answers, text)),
+            correct_legacy=float(any(legacy_whole_words(a, text) for a in answers)),
+            correct_strict=float(score(answers, text, "strict")),
+            correct_strict_article=float(score(answers, text, "strict_article")),
             correct_sub=float(any(a.lower() in text.lower() for a in answers)),
             model_ent=float(entropy(lp.exp(), lp)), model_pmax=float(lp.max().exp()),
             logp_obj=float(lp[gold]), obj_top1=float(int(lp.argmax()) == gold),
@@ -239,7 +253,7 @@ def main():
         generations=np.array(gens), top_token=top_tok, count_s=count_s, count_so=count_so,
         **cols)
     with open(args.json, "w") as fh:
-        json.dump(dict(gate=gate, model=MODEL, commit=commit,
+        json.dump(dict(gate=gate, scoring_policy="lexical-v1", historical_spec_only=True, model=MODEL, commit=commit,
                        docstring_sha256=hashlib.sha256(__doc__.encode("utf-8")).hexdigest()[:16],
                        n=n, conditions=dict(
                            a=dict(share_correct=share, passed=bool(ok_a)),

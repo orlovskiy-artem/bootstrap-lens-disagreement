@@ -80,6 +80,12 @@ set and relation, in a4_facts_model.npz's order). No hidden states are stored.
 
 from __future__ import annotations
 
+# SCORING REVISION: historical docstring above is retained as archival specification.
+# New runs use punctuation-safe lexical matching and separate legacy/strict labels.
+# Defaults target revision_results/scoring/, leaving phaseA artifacts untouched.
+from pathlib import Path
+from bayeslens.scoring import (score, matched_answers, lexical_match, legacy_substring, legacy_whole_words)
+
 import argparse
 import hashlib
 import json
@@ -150,10 +156,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--threads", type=int, default=16)
     ap.add_argument("--limit", type=int, default=None, help="first N facts per set (smoke test)")
-    ap.add_argument("--log", default="results/phaseA/a4f_gate.log")
-    ap.add_argument("--json", default="results/phaseA/a4f_gate.json")
-    ap.add_argument("--npz", default="results/phaseA/a4f_facts_model.npz")
+    ap.add_argument("--log", default="revision_results/scoring/a4f_gate.log")
+    ap.add_argument("--json", default="revision_results/scoring/a4f_gate.json")
+    ap.add_argument("--npz", default="revision_results/scoring/a4f_facts_model.npz")
     args = ap.parse_args()
+    for output in (args.log, args.json, args.npz):
+        if Path(output).exists():
+            raise SystemExit("Output exists; choose new output paths; archived runs must not be overwritten.")
+        Path(output).parent.mkdir(parents=True, exist_ok=True)
     sys.stdout = Tee(args.log)
     doc_sha = hashlib.sha256(__doc__.encode("utf-8")).hexdigest()[:16]
     print(doc_sha, flush=True)
@@ -206,7 +216,7 @@ def main():
         f"parameters, float32, CPU, {torch.get_num_threads()} threads")
 
     first = lambda s: tok(" " + s.strip(), add_special_tokens=False)["input_ids"][0]
-    cols = {k: np.zeros(n) for k in ("correct", "correct_sub", "model_ent", "model_pmax",
+    cols = {k: np.zeros(n) for k in ("correct", "correct_sub", "correct_legacy", "correct_strict", "correct_strict_article", "model_ent", "model_pmax",
                                      "logp_obj", "obj_top1", "n_prompt_tok", "copy")}
     top_tok = np.zeros(n, dtype=np.int64)
     gens_raw, gens, matched, t0 = [], [], [], time.time()
@@ -236,6 +246,9 @@ def main():
         gold = first(f["obj"])
         row = dict(
             correct=float(bool(hit)),
+            correct_legacy=float(any(legacy_whole_words(a, text) for a in answers)),
+            correct_strict=float(score(answers, text, "strict")),
+            correct_strict_article=float(score(answers, text, "strict_article")),
             correct_sub=float(any(a.lower() in text.lower() for a in answers)),
             model_ent=float(entropy(lp.exp(), lp)), model_pmax=float(lp.max().exp()),
             logp_obj=float(lp[gold]), obj_top1=float(int(lp.argmax()) == gold),
@@ -348,7 +361,7 @@ def main():
         matched_answers=np.array(matched), top_token=top_tok, count_s=count_s, count_so=count_so,
         bare_correct=bare_correct, bare_correct_sub=bare_sub, **cols)
     with open(args.json, "w") as fh:
-        json.dump(dict(gate=gate, model=MODEL, commit=commit, docstring_sha256=doc_sha, n=n,
+        json.dump(dict(gate=gate, scoring_policy="lexical-v1", historical_spec_only=True, model=MODEL, commit=commit, docstring_sha256=doc_sha, n=n,
                        conditions=dict(
                            a=dict(share_correct=share, passed=bool(ok_a)),
                            b=dict(n_informative=len(informative), correct_in_informative=inf_correct,

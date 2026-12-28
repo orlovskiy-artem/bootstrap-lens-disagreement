@@ -56,6 +56,8 @@ import time
 import numpy as np
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
+from bayeslens.provenance import pinned_revision, validate_lens_revision, bind_cache, file_sha256, tree_sha256
+from pathlib import Path
 
 from bayeslens.corpus import HELDOUT_DOCS, doc_order, windows_from_docs
 from bayeslens.hooks import ResidualTap
@@ -125,6 +127,7 @@ def read_layer(lens, dec, h_l, h_last, logp_model, y, layer, check=False):
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--revision", default=None, help="Immutable model/tokenizer commit (verified 410M revision by default)")
     ap.add_argument("--model", default="EleutherAI/pythia-410m")
     ap.add_argument("--dataset", default="NeelNanda/pile-10k")
     ap.add_argument("--lens", default="results/phaseA/lens_K16_m32_seed0.pt")
@@ -143,10 +146,11 @@ def main():
     args = ap.parse_args()
     torch.set_num_threads(args.threads)
 
-    tok = AutoTokenizer.from_pretrained(args.model)
-    model = AutoModelForCausalLM.from_pretrained(args.model, dtype=torch.float32).eval()
+    tok = AutoTokenizer.from_pretrained(args.model, revision=pinned_revision(args.model, args.revision))
+    model = AutoModelForCausalLM.from_pretrained(args.model, revision=pinned_revision(args.model, args.revision), dtype=torch.float32).eval()
     dec = Decoder(model)
     lens = LensEnsemble.load(args.lens)
+    validate_lens_revision(lens.meta, args.model, pinned_revision(args.model, args.revision))
     n_layers = lens.n_layers
     layers = list(range(n_layers)) if args.layers is None else args.layers
 
@@ -212,9 +216,14 @@ def main():
     cfg = dict(model=args.model, dataset=args.dataset, ctx=args.ctx, skip=args.skip_windows,
                windows=args.windows, positions=args.positions, seed=args.seed, n=n,
                alt_every=args.alt_every)
+    cfg.update(revision=pinned_revision(args.model, args.revision), lens_sha256=file_sha256(args.lens),
+               alt_lens_sha256=file_sha256(args.lens_alt),
+               windows_sha256=hashlib.sha256(win.numpy().tobytes()).hexdigest(),
+               source_sha256=tree_sha256(Path(__file__).resolve().parents[1] / "src"),
+               experiments_sha256=tree_sha256(Path(__file__).resolve().parent))
     key = hashlib.sha1(json.dumps(cfg, sort_keys=True).encode()).hexdigest()[:10]
     parts = os.path.join(args.out, f"{args.name}_parts_{key}")
-    os.makedirs(parts, exist_ok=True)
+    bind_cache(parts, cfg)
 
     def run(ens, label, index):
         m = len(index)
@@ -252,6 +261,7 @@ def main():
     main_meta = lens.meta
     del lens
     alt = LensEnsemble.load(args.lens_alt)
+    validate_lens_revision(alt.meta, args.model, pinned_revision(args.model, args.revision))
     alt_out = run(alt, "alt", index_alt)
 
     final = os.path.join(args.out, f"{args.name}_measures.npz")

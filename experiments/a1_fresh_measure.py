@@ -63,6 +63,7 @@ import time
 import numpy as np
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
+from bayeslens.provenance import pinned_revision, validate_lens_revision
 
 from bayeslens.corpus import HELDOUT_DOCS, doc_order, windows_from_docs
 from bayeslens.hooks import ResidualTap
@@ -117,10 +118,11 @@ def main():
     s0_doc = np.load(S0)["doc"]
     s0_docs, s0_max_doc = np.unique(s0_doc), int(s0_doc.max())
 
-    tok = AutoTokenizer.from_pretrained(MODEL)
-    model = AutoModelForCausalLM.from_pretrained(MODEL, dtype=torch.float32).eval()
+    tok = AutoTokenizer.from_pretrained(MODEL, revision=pinned_revision(MODEL))
+    model = AutoModelForCausalLM.from_pretrained(MODEL, revision=pinned_revision(MODEL), dtype=torch.float32).eval()
     dec = Decoder(model)
     lens = LensEnsemble.load(LENS)
+    validate_lens_revision(lens.meta, MODEL, pinned_revision(MODEL))
     n_layers = lens.n_layers                                           # h index of h_L
     keep_layers = LENS_LAYERS + [n_layers]                             # rows of h_all
 

@@ -96,7 +96,7 @@ def token_counts(cfg, cache):
     from bayeslens.corpus import HELDOUT_DOCS, doc_order
 
     meta = cfg["main_meta"]
-    tok = AutoTokenizer.from_pretrained(cfg["model"])
+    tok = AutoTokenizer.from_pretrained(cfg["model"], revision=meta["revision"])
     texts = load_dataset(cfg["dataset"], split="train")["text"]
     order = doc_order(len(texts), seed=meta.get("doc_order_seed", 0))
     docs = [texts[i] for i in order[:-HELDOUT_DOCS]][: meta["docs_used"]]

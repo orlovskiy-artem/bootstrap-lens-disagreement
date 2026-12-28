@@ -108,12 +108,15 @@ the labels; for Part 2 one block per prompt set with one row per layer 8–20, t
 from __future__ import annotations
 
 import hashlib
+from pathlib import Path
+from purged_window_folds import analysis_splits, fold_diagnostics, write_diagnostics
 import json
 
 import numpy as np
 from scipy.stats import rankdata
 
 RESULTS = "results/phaseA"
+REVISION_RESULTS = "revision_results/splits"
 LAYERS_RULE = list(range(8, 21))
 QS = (0.10, 0.20, 0.30)
 N_FOLDS = 5
@@ -286,7 +289,8 @@ def make_folds(doc):
 
 # ---------------------------------------------------------------- Part 1
 
-def part1_layer(a, l, doc, fold, rand_score, boot):
+def part1_layer(a, l, doc, fold, rand_score, boot, window=None):
+    window = a.get("_window") if window is None else window
     feats = layer_features(a, l)
     targets = layer_targets(a, l)
     n = len(doc)
@@ -297,8 +301,8 @@ def part1_layer(a, l, doc, fold, rand_score, boot):
             pred = np.full(n, np.nan)
             scored_by = np.full(n, -1)
             r2_in[t][name] = []
-            for k in range(N_FOLDS):
-                train, test = fold != k, fold == k
+            for train, test, diagnostic in analysis_splits(doc, fold, window):
+                k = diagnostic["fold"]
                 # check 2: no document of the test fold is among the training documents
                 assert not np.intersect1d(doc[train], doc[test]).size
                 beta, r = fit(feats, cols, y, train)
@@ -484,6 +488,7 @@ def load_natural():
     # check 1
     assert np.array_equal(z["window"], zl["window"]) and np.array_equal(z["pos"], zl["pos"])
     a = {k: z[f"main_{k}"] for k in NAMES}
+    a["_window"] = z["window"].copy()
     a["leverage"] = zl["leverage"]
     a["log_count"] = np.log1p(np.load(f"{RESULTS}/token_counts_fit_docs.npy")[z["token"]].astype(np.float64))
     return a, z["doc"], [int(l) for l in z["layers"]]
@@ -537,12 +542,15 @@ def main():
     print(f"{len(doc)} natural-text positions from {n_docs} documents; {len(rel)} facts in "
           f"{len(np.unique(rel))} relations; layers {layers[0]}-{layers[-1]} computed, 8-20 shown")
     res1, labels1, res2, labels2 = run(a, doc, layers, prompt_sets, rel)
-    out = dict(docstring_sha256=hashlib.sha256(__doc__.encode()).hexdigest()[:16],
+    diagnostics = fold_diagnostics(doc, a["_window"], make_folds(doc))
+    write_diagnostics(f"{REVISION_RESULTS}/a1_utility.folds.json", diagnostics)
+    out = dict(fold_diagnostics=diagnostics, docstring_sha256=hashlib.sha256(__doc__.encode()).hexdigest()[:16],
                n=len(doc), n_docs=n_docs, n_facts=len(rel), layers=layers, qs=list(QS),
                boot_docs=N_BOOT_DOCS, boot_facts=N_BOOT_FACTS, rankers=list(RANKERS),
                part1={str(l): res1[l] for l in layers}, part1_labels=labels1,
                part2={str(l): res2[l] for l in layers}, part2_labels=labels2)
-    with open(f"{RESULTS}/a1_utility.json", "w") as f:
+    Path(REVISION_RESULTS).mkdir(parents=True, exist_ok=True)
+    with open(f"{REVISION_RESULTS}/a1_utility.json", "w") as f:
         json.dump(out, f, indent=1)
 
 

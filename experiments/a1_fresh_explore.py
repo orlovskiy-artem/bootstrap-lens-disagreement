@@ -41,6 +41,8 @@ Output: results/phaseA/a1_fresh_explore.log (stdout), results/phaseA/a1_fresh_ex
 from __future__ import annotations
 
 import json
+from pathlib import Path
+from purged_window_folds import fold_diagnostics, write_diagnostics
 
 import numpy as np
 from scipy.stats import rankdata
@@ -65,6 +67,8 @@ def main():
     s0, s0_doc, _ = load_natural()
     counts = np.load(f"{U.RESULTS}/token_counts_fit_docs.npy")
     fr, doc, window = load_fresh(f"{U.RESULTS}/a1_fresh_measures.npz", counts)
+    assert not np.intersect1d(window, s0["_window"]).size, "S0 and fresh contextual windows overlap"
+    assert not np.intersect1d(doc, s0_doc).size, "S0 and fresh documents overlap"
     z = np.load(f"{U.RESULTS}/a1_fresh_measures.npz")
     s_est_norm = z["s_est_norm"]
     H = fr["model_ent"]
@@ -134,8 +138,8 @@ def main():
         row, cells = {}, []
         for k, extra in variants.items():
             base, full = BASE1 + extra, FULL1 + extra
-            sb, _ = crossfit(feats, base, y, doc, fold)
-            sf, _ = crossfit(feats, full, y, doc, fold)
+            sb, _ = crossfit(feats, base, y, doc, fold, window=window)
+            sf, _ = crossfit(feats, full, y, doc, fold, window=window)
             kb, kf = kept_mask(sb, Q), kept_mask(sf, Q)
             if k.startswith("a"):
                 rej_full_b[l] = ~kf
@@ -167,8 +171,8 @@ def main():
         for k, (base, full) in pairs.items():
             y = fr["lens_kl"][l] if k.startswith("i") else fr["s_kl"][l]
             r0 = boot.mean(y, np.ones(n, dtype=bool))
-            sb, _ = crossfit(feats, base, y, doc, fold)
-            sf, _ = crossfit(feats, full, y, doc, fold)
+            sb, _ = crossfit(feats, base, y, doc, fold, window=window)
+            sf, _ = crossfit(feats, full, y, doc, fold, window=window)
             rb, rf = boot.mean(y, kept_mask(sb, Q)), boot.mean(y, kept_mask(sf, Q))
             g = val(*gain(rf, rb))
             row[k] = dict(base_left=val(*ratio(rb, r0)), full_left=val(*ratio(rf, r0)), G=g)
@@ -225,11 +229,11 @@ def main():
         feats["s_est_norm"] = s_est_norm[i]
         rel = float(np.max(np.abs(feats["D_h"] - z["raw_spread"][i] / z["est_norm"][i]) / feats["D_h"]))
         y = fr["s_kl"][l]
-        sb, _ = crossfit(feats, BASE1, y, doc, fold)
+        sb, _ = crossfit(feats, BASE1, y, doc, fold, window=window)
         rb = boot.mean(y, kept_mask(sb, Q))
         row = {"max_rel_diff": rel}
         for k, extra in adds.items():
-            sf, _ = crossfit(feats, BASE1 + extra, y, doc, fold)
+            sf, _ = crossfit(feats, BASE1 + extra, y, doc, fold, window=window)
             row[k] = val(*gain(boot.mean(y, kept_mask(sf, Q)), rb))
         out["E7"][l] = row
         print(f"  {l:2d} | {rel:.1e} | " + " | ".join(
@@ -272,9 +276,13 @@ def main():
         out["E4"][l]["jaccard_rejected_FULL_A_FULL1_B"] = j
         print(f"  {l:2d} | {out['E4'][l]['jaccard_rejected_BASE_FULL']:.2f} | {j:.2f}")
 
-    with open(f"{U.RESULTS}/a1_fresh_explore.json", "w") as f:
+    diagnostics = fold_diagnostics(doc, window, fold)
+    write_diagnostics(f"{U.REVISION_RESULTS}/a1_fresh_explore.folds.json", diagnostics)
+    out["fold_diagnostics"] = diagnostics
+    Path(U.REVISION_RESULTS).mkdir(parents=True, exist_ok=True)
+    with open(f"{U.REVISION_RESULTS}/a1_fresh_explore.json", "w") as f:
         json.dump({k: {str(a): b for a, b in v.items()} for k, v in out.items()}, f, indent=1, allow_nan=False)
-    print(f"\nwritten {U.RESULTS}/a1_fresh_explore.json")
+    print(f"\nwritten {U.REVISION_RESULTS}/a1_fresh_explore.json")
 
 
 if __name__ == "__main__":

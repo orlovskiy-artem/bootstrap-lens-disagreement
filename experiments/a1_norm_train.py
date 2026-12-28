@@ -105,6 +105,7 @@ import numpy as np
 import torch
 import torch.nn.functional as Fn
 from transformers import AutoModelForCausalLM, AutoTokenizer
+from bayeslens.provenance import pinned_revision, validate_lens_revision
 
 from bayeslens.corpus import HELDOUT_DOCS, doc_order, windows_from_docs
 from bayeslens.hooks import ResidualTap, lens_parts
@@ -369,14 +370,15 @@ def main():
     log(f"docstring sha256 {doc_hash}")
     t_start = time.time()
 
-    tok = AutoTokenizer.from_pretrained(MODEL)
-    model = AutoModelForCausalLM.from_pretrained(MODEL, dtype=torch.float32).eval()
+    tok = AutoTokenizer.from_pretrained(MODEL, revision=pinned_revision(MODEL))
+    model = AutoModelForCausalLM.from_pretrained(MODEL, revision=pinned_revision(MODEL), dtype=torch.float32).eval()
     for p_ in model.parameters():
         p_.requires_grad_(False)
     reader = Reader(model)
 
     # ---- ridge lens: medians, meta, the three all-data translators; counts check
     ridge = LensEnsemble.load(RIDGE)
+    validate_lens_revision(ridge.meta, MODEL, pinned_revision(MODEL))
     medians = ridge.medians.clone()
     ridge_meta = dict(ridge.meta)
     counts = bootstrap_counts()
@@ -479,7 +481,7 @@ def main():
 
     w_all = torch.stack([w[0] for w in ws])                                 # [3, d+1, d]
     w_mem = torch.stack([w[1:] for w in ws], dim=1)                        # [16, 3, d+1, d]
-    meta = dict(model=MODEL, dataset=DATASET, layers=LAYERS, objective="tuned-lens KL(p_model || p_lens), "
+    meta = dict(model=MODEL, revision=pinned_revision(MODEL), dataset=DATASET, layers=LAYERS, objective="tuned-lens KL(p_model || p_lens), "
                 "weighted by bootstrap counts; residual form h + [h,1] W; frozen final LN + unembedding",
                 optimiser=chosen, optimiser_config={k: list(v) if isinstance(v, tuple) else v
                                                     for k, v in CANDIDATES[chosen].items()},

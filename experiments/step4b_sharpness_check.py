@@ -21,6 +21,7 @@ import argparse
 import torch
 from scipy.stats import spearmanr
 from transformers import AutoModelForCausalLM, AutoTokenizer
+from bayeslens.provenance import pinned_revision, validate_lens_revision
 
 from bayeslens.hooks import ResidualTap
 from bayeslens.lens.ensemble import LensEnsemble
@@ -53,6 +54,7 @@ def measures(model, tok, lens, dec, prompt, layers):
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--revision", default=None, help="Immutable model/tokenizer commit (verified 410M revision by default)")
     ap.add_argument("--model", default="EleutherAI/pythia-410m")
     ap.add_argument("--lens", default="results/phaseA/lens_K16_m32_seed0.pt")
     ap.add_argument("--layers", type=int, nargs="+", default=[4, 8, 12, 14, 16, 18, 20, 22, 23])
@@ -60,9 +62,10 @@ def main():
     args = ap.parse_args()
     torch.set_num_threads(args.threads)
 
-    tok = AutoTokenizer.from_pretrained(args.model)
-    model = AutoModelForCausalLM.from_pretrained(args.model, dtype=torch.float32).eval()
+    tok = AutoTokenizer.from_pretrained(args.model, revision=pinned_revision(args.model, args.revision))
+    model = AutoModelForCausalLM.from_pretrained(args.model, revision=pinned_revision(args.model, args.revision), dtype=torch.float32).eval()
     lens, dec = LensEnsemble.load(args.lens), Decoder(model)
+    validate_lens_revision(lens.meta, args.model, pinned_revision(args.model, args.revision))
 
     data = {kind: [measures(model, tok, lens, dec, p, args.layers) for p in prompts]
             for kind, prompts in PANEL.items()}

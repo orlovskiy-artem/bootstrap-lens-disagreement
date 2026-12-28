@@ -14,3 +14,15 @@ results/phaseA/s0_measures.npz
 # unrelated notes kept alongside the project
 external-ideas/
 weights-edit-as-a-tool-docs/
+
+# Private reviewer material, output tables, local journal template and exports
+/revision_results/
+/paper-soi/journal-requirements/
+/paper-soi/build/figures/
+/paper-soi/*.docx
+/paper-soi/*.pdf
+
+# Local publication materials
+/publication-details/
+/paper-soi/
+/docs/venue-search/

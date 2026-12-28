@@ -16,6 +16,7 @@ from collections import Counter
 
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
+from bayeslens.provenance import pinned_revision, validate_lens_revision
 
 from bayeslens.lens.ensemble import LensEnsemble
 from bayeslens.probe import Decoder, read_prompt
@@ -33,6 +34,7 @@ def show(tok, i: int) -> str:
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--revision", default=None, help="Immutable model/tokenizer commit (verified 410M revision by default)")
     ap.add_argument("--model", default="EleutherAI/pythia-410m")
     ap.add_argument("--lens", nargs="+", default=["results/phaseA/lens_K16_m32_seed0.pt",
                                                   "results/phaseA/lens_K16_m2_seed0.pt"])
@@ -41,12 +43,13 @@ def main():
     args = ap.parse_args()
     torch.set_num_threads(args.threads)
 
-    tok = AutoTokenizer.from_pretrained(args.model)
-    model = AutoModelForCausalLM.from_pretrained(args.model, dtype=torch.float32).eval()
+    tok = AutoTokenizer.from_pretrained(args.model, revision=pinned_revision(args.model, args.revision))
+    model = AutoModelForCausalLM.from_pretrained(args.model, revision=pinned_revision(args.model, args.revision), dtype=torch.float32).eval()
     decoder = Decoder(model)
 
     for path in args.lens:
         lens = LensEnsemble.load(path)
+        validate_lens_revision(lens.meta, args.model, pinned_revision(args.model, args.revision))
         m = lens.meta
         print(f"\n{'#' * 78}\n# {path}\n# K={m['k']}, {m['member_chunks']} of {m['n_chunks']} chunks "
               f"per member (~{m['tokens_per_member'] / 1e3:.0f}k tokens each)\n{'#' * 78}")

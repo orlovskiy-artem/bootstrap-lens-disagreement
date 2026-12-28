@@ -22,6 +22,7 @@ import time
 import numpy as np
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
+from bayeslens.provenance import pinned_revision, validate_lens_revision
 
 from bayeslens.corpus import HELDOUT_DOCS, doc_order, windows_from_docs
 from bayeslens.hooks import ResidualTap
@@ -44,8 +45,8 @@ def main():
     layers = [int(l) for l in z["layers"]]
     window, pos, n = z["window"], z["pos"], len(z["window"])
 
-    tok = AutoTokenizer.from_pretrained(cfg["model"])
-    model = AutoModelForCausalLM.from_pretrained(cfg["model"], dtype=torch.float32).eval()
+    tok = AutoTokenizer.from_pretrained(cfg["model"], revision=pinned_revision(cfg["model"], cfg.get("revision")))
+    model = AutoModelForCausalLM.from_pretrained(cfg["model"], revision=pinned_revision(cfg["model"], cfg.get("revision")), dtype=torch.float32).eval()
 
     # ---- the same held-out windows as s0_measure.py ---------------------------
     from datasets import load_dataset

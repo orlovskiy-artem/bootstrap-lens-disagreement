@@ -25,6 +25,8 @@ import time
 import numpy as np
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
+from bayeslens.provenance import pinned_revision, validate_lens_revision, bind_cache, tree_sha256
+from pathlib import Path
 
 from bayeslens.corpus import HELDOUT_DOCS, doc_order, windows_from_docs
 from bayeslens.hooks import ResidualTap, lens_parts
@@ -45,6 +47,7 @@ def batches(windows: torch.Tensor, size: int):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="EleutherAI/pythia-410m")
+    ap.add_argument("--revision", default=None, help="Immutable model/tokenizer commit (410M defaults to verified historical revision)")
     ap.add_argument("--dataset", default="NeelNanda/pile-10k")
     ap.add_argument("--device", default="cpu", help="cpu (default, polite) or cuda")
     ap.add_argument("--threads", type=int, default=16)
@@ -72,8 +75,8 @@ def main():
     os.makedirs(stats_dir, exist_ok=True)
 
     log(f"loading {args.model} on {args.device}")
-    tok = AutoTokenizer.from_pretrained(args.model)
-    model = AutoModelForCausalLM.from_pretrained(args.model, dtype=torch.float32)
+    tok = AutoTokenizer.from_pretrained(args.model, revision=pinned_revision(args.model, args.revision))
+    model = AutoModelForCausalLM.from_pretrained(args.model, revision=pinned_revision(args.model, args.revision), dtype=torch.float32)
     model.to(args.device).eval()
     blocks, ln, unembed = lens_parts(model)
     n_layers, d = len(blocks), model.config.hidden_size
@@ -94,8 +97,15 @@ def main():
             model.gpt_neox(input_ids=ids.to(args.device))
             return tap.stacked().cpu()                                  # [L+1, B, T, d]
 
+    cache_identity = dict(model=args.model, revision=revision, dataset=args.dataset,
+                          windows_sha256=__import__("hashlib").sha256(stats_w.numpy().tobytes()).hexdigest(),
+                          ctx=args.ctx, chunks=args.chunks, seed=args.seed, batch=args.batch,
+                          sink_ratio=5.0, source_sha256=tree_sha256(Path(__file__).resolve().parents[1] / "src"),
+                          experiments_sha256=tree_sha256(Path(__file__).resolve().parent))
+    bind_cache(stats_dir, cache_identity)
+
     # ---- 0. sink-filter calibration ----------------------------------------
-    calib_path = os.path.join(args.out, "calib.npz")
+    calib_path = os.path.join(stats_dir, "calib.npz")
     if os.path.exists(calib_path):
         medians = torch.from_numpy(np.load(calib_path)["medians"])
     else:

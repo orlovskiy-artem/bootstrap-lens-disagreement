@@ -68,6 +68,13 @@ at the subject position at shallow layers, removed by K1 or K4.
 
 from __future__ import annotations
 
+# SCORING REVISION: historical docstring above is retained as archival specification.
+# New runs use punctuation-safe lexical matching and separate legacy/strict labels.
+# Defaults target revision_results/scoring/, leaving phaseA artifacts untouched.
+from pathlib import Path
+from bayeslens.provenance import pinned_revision, validate_lens_revision
+from bayeslens.scoring import (score, matched_answers, lexical_match, legacy_substring, legacy_whole_words)
+
 import argparse
 import hashlib
 import json
@@ -101,21 +108,27 @@ def main():
     ap.add_argument("--lens", default="results/phaseA/lens_K16_m32_seed0.pt")
     ap.add_argument("--stats", default="results/phaseA/stats")
     ap.add_argument("--token-counts", default="results/phaseA/token_counts_fit_docs.npy")
-    ap.add_argument("--out", default="results/phaseA/s1_measures.npz")
+    ap.add_argument("--out", default="revision_results/scoring/s1_measures.npz")
     ap.add_argument("--limit", type=int, default=None, help="first N facts only (smoke test)")
     ap.add_argument("--new-tokens", type=int, default=8)
     ap.add_argument("--batch", type=int, default=64)
     ap.add_argument("--threads", type=int, default=16)
+    ap.add_argument("--revision", default=None)
     args = ap.parse_args()
+    revision = pinned_revision(args.model, args.revision)
+    if Path(args.out).exists():
+        raise SystemExit("Output exists; choose a fresh --out; archived measurements must not be overwritten.")
+    Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     torch.set_num_threads(args.threads)
     log(f"script sha256 {hashlib.sha256(open(__file__, 'rb').read()).hexdigest()[:16]}")
 
     spec = json.load(open(args.facts))
     facts = spec["facts"][: args.limit]
-    tok = AutoTokenizer.from_pretrained(args.model)
-    model = AutoModelForCausalLM.from_pretrained(args.model, dtype=torch.float32).eval()
+    tok = AutoTokenizer.from_pretrained(args.model, revision=revision)
+    model = AutoModelForCausalLM.from_pretrained(args.model, revision=revision, dtype=torch.float32).eval()
     dec = Decoder(model)
     lens = LensEnsemble.load(args.lens)
+    validate_lens_revision(lens.meta, args.model, revision)
     n_layers, n = lens.n_layers, len(facts)
     tok_logfreq = np.log1p(np.load(args.token_counts).astype(np.float64))
 
@@ -123,7 +136,7 @@ def main():
     h_all = torch.empty(n_layers + 1, 2, n, model.config.hidden_size)
     y = torch.empty(2, n, dtype=torch.long)
     cols = {k: np.zeros(n) for k in (
-        "model_ent", "logp_obj", "logp_any", "rank_obj", "correct", "n_subj_tok", "n_prompt_tok",
+        "model_ent", "logp_obj", "logp_any", "rank_obj", "correct", "correct_legacy", "correct_strict", "correct_strict_article", "n_subj_tok", "n_prompt_tok",
         "pos_subject", "subj_logfreq_mean", "subj_logfreq_min", "subj_logfreq_last",
         "sink_subject", "sink_final")}
     generations, t0 = [], time.time()
@@ -161,7 +174,10 @@ def main():
             model_ent=float(entropy(lp.exp(), lp)), logp_obj=float(lp[gold]),
             logp_any=max(float(lp[first(ans)]) for ans in f["answers"] if ans.strip()),
             rank_obj=int((lp > lp[gold]).sum()),
-            correct=float(any(ans.lower() in text.lower() for ans in f["answers"] if len(ans) > 1)),
+            correct=float(score(f["answers"], text)),
+                correct_legacy=float(legacy_substring(f["answers"], text)),
+                correct_strict=float(score(f["answers"], text, "strict")),
+                correct_strict_article=float(score(f["answers"], text, "strict_article")),
             n_subj_tok=len(span), n_prompt_tok=len(ids), pos_subject=ps,
             subj_logfreq_mean=sf.mean(), subj_logfreq_min=sf.min(), subj_logfreq_last=sf[-1],
             sink_subject=float(sink[ps]), sink_final=float(sink[pf]))
@@ -204,7 +220,7 @@ def main():
     np.savez_compressed(
         args.out, positions=np.array(POSITIONS), ids=np.array([f["id"] for f in facts]),
         generations=np.array(generations), **cols, **out,
-        config=json.dumps(dict(model=args.model, facts=args.facts, lens=args.lens, n=n,
+        config=json.dumps(dict(revision=revision, scoring_policy="lexical-v1", historical_spec_only=True, model=args.model, facts=args.facts, lens=args.lens, n=n,
                                new_tokens=args.new_tokens, lens_meta=lens.meta)))
     log(f"written {args.out}")
 

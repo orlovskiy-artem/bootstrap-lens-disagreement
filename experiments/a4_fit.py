@@ -48,10 +48,10 @@ sizes).
 from __future__ import annotations
 
 import argparse
+from pathlib import Path
 import hashlib
 import json
 import os
-import shutil
 import subprocess
 import sys
 import time
@@ -64,6 +64,7 @@ from bayeslens.corpus import HELDOUT_DOCS, doc_order, windows_from_docs
 from bayeslens.hooks import ResidualTap, lens_parts
 from bayeslens.lens.ensemble import LensEnsemble, fit_ensemble, ridge_solve
 from bayeslens.probe import Decoder
+from bayeslens.provenance import create_owned_scratch, remove_owned_scratch
 from bayeslens.stats import (ChunkAccumulator, ChunkStore, chunk_done, layer_medians, save_chunk,
                              sink_mask)
 from s0_measure import read_layer
@@ -73,9 +74,9 @@ DATASET = "NeelNanda/pile-10k"
 LAYERS = [8, 12, 16, 20]
 REF_LENS = "results/phaseA/lens_K16_m32_seed0.pt"
 GATE = "results/phaseA/a4_gate.json"
-OUT_LENS = "results/phaseA/lens14b_K16_seed0.pt"
-OUT_LEV = "results/phaseA/lens14b_lev.pt"
-PROJECT = "/home/artem/Developer/bayesian-lens"
+OUT_LENS = "revision_results/training/lens14b_K16_seed0.pt"
+OUT_LEV = "revision_results/training/lens14b_lev.pt"
+PROJECT = str(Path(__file__).resolve().parents[1])
 CAP = 15.0 * 2 ** 30
 CTX, STATS_TOKENS, CHUNKS, BATCH = 512, 2_000_000, 32, 16
 K, MEMBER_CHUNKS, LAM_REL, SEED = 16, 32, 1e-3, 0
@@ -115,21 +116,28 @@ def project_bytes():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--threads", type=int, default=16)
-    ap.add_argument("--scratch", required=True, help="directory outside the project for chunk stats")
-    ap.add_argument("--log", default="results/phaseA/a4_fit.log")
-    ap.add_argument("--json", default="results/phaseA/a4_fit.json")
+    ap.add_argument("--scratch", required=True, help="parent directory outside the project; a task-owned child is created for chunk stats")
+    ap.add_argument("--log", default="revision_results/training/a4_fit.log")
+    ap.add_argument("--json", default="revision_results/training/a4_fit.json")
     ap.add_argument("--gate", default=GATE, help="gate JSON that must say PASS (A4f: a4f_gate.json)")
     args = ap.parse_args()
+    if Path(args.scratch).resolve().is_relative_to(Path(PROJECT)):
+        raise ValueError("Choose a scratch parent outside the project")
+    for target in (args.log,args.json,OUT_LEV,OUT_LENS):
+        if Path(target).exists():
+            raise FileExistsError(target)
+        Path(target).parent.mkdir(parents=True,exist_ok=True)
     sys.stdout = Tee(args.log)
     print(hashlib.sha256(__doc__.encode("utf-8")).hexdigest()[:16], flush=True)
     torch.set_num_threads(min(args.threads, 16))
-    assert not os.path.abspath(args.scratch).startswith(PROJECT), "scratch must be outside the project"
     t_start = time.time()
 
     gate = json.load(open(args.gate))
-    assert gate["gate"] == "PASS", f"{args.gate} says {gate['gate']}: A4 stops here"
+    if gate.get("gate") != "PASS":
+        raise ValueError(f"{args.gate} did not pass the gate")
     commit = gate["commit"]
-    assert commit == json.load(open(GATE))["commit"], "gate commit differs from a4_gate.json's"
+    if commit != "fedc38a16eea3bd36a96b906d78d11d2ce18ed79" or commit != json.loads(Path(GATE).read_text())["commit"]:
+        raise ValueError("Unverified Pythia-1.4B revision in gate records")
     log(f"gate {args.gate}: {gate['gate']}, commit {commit}")
 
     ref = LensEnsemble.load(REF_LENS, dtype=torch.float32)
@@ -175,7 +183,8 @@ def main():
     log("residual-norm medians (h_0 .. h_24): " + " ".join(f"{v:.2f}" for v in medians.tolist()))
 
     # ---- 1. chunk statistics (scratch, outside the project) --------------------------
-    os.makedirs(args.scratch, exist_ok=True)
+    owned_scratch, scratch_token = create_owned_scratch(args.scratch)
+    args.scratch = str(owned_scratch)
     total = ChunkAccumulator(len(LAYERS), d)
     seen = kept = 0
     t_chunks, chunk_times, done_now = time.time(), [], 0
@@ -312,7 +321,7 @@ def main():
     json.dump(info, open(args.json, "w"), indent=1)
     log(f"written {OUT_LENS} ({sizes[OUT_LENS] / 2 ** 30:.3f} GiB), {OUT_LEV} "
         f"({sizes[OUT_LEV] / 2 ** 20:.1f} MiB); project now {info['project_bytes_after'] / 2 ** 30:.3f} GiB")
-    shutil.rmtree(args.scratch)
+    remove_owned_scratch(args.scratch, scratch_token)
     log(f"scratch statistics deleted: {args.scratch}; total {(time.time() - t_start) / 3600:.2f} h")
     if not passed:
         raise SystemExit(1)

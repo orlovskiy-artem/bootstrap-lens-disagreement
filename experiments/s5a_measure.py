@@ -82,6 +82,13 @@ under R2, because disagreement was highest where the model is confident.
 
 from __future__ import annotations
 
+# SCORING REVISION: historical docstring above is retained as archival specification.
+# New runs use punctuation-safe lexical matching and separate legacy/strict labels.
+# Defaults target revision_results/scoring/, leaving phaseA artifacts untouched.
+from pathlib import Path
+from bayeslens.provenance import pinned_revision, validate_lens_revision
+from bayeslens.scoring import (score, matched_answers, lexical_match, legacy_substring, legacy_whole_words)
+
 import argparse
 import hashlib
 import json
@@ -140,20 +147,25 @@ def main():
     ap.add_argument("--facts", default="results/phaseA/s1_facts.json")
     ap.add_argument("--lens", default="results/phaseA/lens_K16_m32_seed0.pt")
     ap.add_argument("--stats", default="results/phaseA/stats")
-    ap.add_argument("--out", default="results/phaseA/s5a_measures.npz")
+    ap.add_argument("--out", default="revision_results/scoring/s5a_measures.npz")
     ap.add_argument("--limit", type=int, default=None, help="first N facts only (smoke test)")
     ap.add_argument("--pairs-only", action="store_true", help="print the pairing and stop")
     ap.add_argument("--new-tokens", type=int, default=8)
     ap.add_argument("--batch", type=int, default=64)
     ap.add_argument("--threads", type=int, default=16)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--revision", default=None)
     args = ap.parse_args()
+    revision = pinned_revision(args.model, args.revision)
+    if Path(args.out).exists():
+        raise SystemExit("Output exists; choose a fresh --out; archived measurements must not be overwritten.")
+    Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     torch.set_num_threads(args.threads)
     log(f"script sha256 {hashlib.sha256(open(__file__, 'rb').read()).hexdigest()[:16]}")
 
     spec = json.load(open(args.facts))
     facts = spec["facts"]
-    tok = AutoTokenizer.from_pretrained(args.model)
+    tok = AutoTokenizer.from_pretrained(args.model, revision=revision)
     st, st_tok, filler = pair_fillers(facts, tok, args.seed)
     gap = np.abs(st_tok[filler] - st_tok)
     reuse = np.bincount(filler, minlength=len(facts))
@@ -169,16 +181,17 @@ def main():
     facts = facts[: args.limit]
     n = len(facts)
 
-    model = AutoModelForCausalLM.from_pretrained(args.model, dtype=torch.float32).eval()
+    model = AutoModelForCausalLM.from_pretrained(args.model, revision=revision, dtype=torch.float32).eval()
     dec = Decoder(model)
     lens = LensEnsemble.load(args.lens)
+    validate_lens_revision(lens.meta, args.model, revision)
     n_layers = lens.n_layers
 
     # ---- 1. one forward pass per prompt; keep the two read positions ------------
     h_all = torch.empty(n_layers + 1, 2, 2, n, model.config.hidden_size)   # [L+1, cond, pos, n, d]
     y = torch.empty(2, 2, n, dtype=torch.long)
     cols = {k: np.zeros((2, n)) for k in (
-        "model_ent", "logp_obj", "logp_any", "rank_obj", "correct", "n_prompt_tok", "n_question_tok",
+        "model_ent", "logp_obj", "logp_any", "rank_obj", "correct", "correct_legacy", "correct_strict", "correct_strict_article", "n_prompt_tok", "n_question_tok",
         "pos_subject", "sink_subject", "sink_final")}
     prompts, generations, t0 = [[], []], [[], []], time.time()
     first = lambda s: tok(" " + s.strip(), add_special_tokens=False)["input_ids"][0]
@@ -216,7 +229,10 @@ def main():
                 model_ent=float(entropy(lp.exp(), lp)), logp_obj=float(lp[gold]),
                 logp_any=max(float(lp[first(ans)]) for ans in f["answers"] if ans.strip()),
                 rank_obj=int((lp > lp[gold]).sum()),
-                correct=float(any(ans.lower() in text.lower() for ans in f["answers"] if len(ans) > 1)),
+                correct=float(score(f["answers"], text)),
+                correct_legacy=float(legacy_substring(f["answers"], text)),
+                correct_strict=float(score(f["answers"], text, "strict")),
+                correct_strict_article=float(score(f["answers"], text, "strict_article")),
                 n_prompt_tok=len(ids),
                 n_question_tok=len(ids) - len(tok(pre, add_special_tokens=False)["input_ids"]),
                 pos_subject=ps, sink_subject=float(sink[ps]), sink_final=float(sink[pf]))
@@ -264,7 +280,7 @@ def main():
         other_ids=np.array([spec["facts"][j]["id"] for j in filler[:n]]),
         statement_tok=st_tok[:n], other_statement_tok=st_tok[filler[:n]],
         prompts=np.array(prompts), generations=np.array(generations), **cols, **out,
-        config=json.dumps(dict(model=args.model, facts=args.facts, lens=args.lens, n=n,
+        config=json.dumps(dict(revision=revision, scoring_policy="lexical-v1", historical_spec_only=True, model=args.model, facts=args.facts, lens=args.lens, n=n,
                                seed=args.seed, new_tokens=args.new_tokens, lens_meta=lens.meta)))
     log(f"written {args.out}")
 

@@ -157,14 +157,31 @@ def fmt(c):
     return f"{c[0]:+.3f}{star} [{c[1]:+.3f},{c[2]:+.3f}]"
 
 
+def subject_controls(path, ids):
+    if path is None:
+        return None
+    with np.load(path, allow_pickle=False) as src:
+        if not np.array_equal(src["ids"], ids):
+            raise ValueError("Subject covariates are not aligned with the response IDs")
+        ent, top = src["ent_subject"], src["pmax_subject"]
+    if any(v.shape != ids.shape or not np.isfinite(v).all() for v in (ent, top)):
+        raise ValueError("Invalid subject covariates")
+    return ent, top
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--measures", default="results/phaseA/a4_measures.npz")
     ap.add_argument("--facts-model", default="results/phaseA/a4_facts_model.npz")
     ap.add_argument("--gate", default="results/phaseA/a4_gate.json")
-    ap.add_argument("--log", default="results/phaseA/a4_analysis.log")
-    ap.add_argument("--json", default="results/phaseA/a4.json")
+    ap.add_argument("--log", default="revision_results/scoring/a4_analysis.log")
+    ap.add_argument("--json", default="revision_results/scoring/a4.json")
+    ap.add_argument("--subject-model", help="Aligned subject-position covariates for S3. Omit to skip S3.")
     args = ap.parse_args()
+    for path in (args.json,args.log):
+        if os.path.exists(path):
+            raise FileExistsError(path)
+        os.makedirs(os.path.dirname(os.path.abspath(path)),exist_ok=True)
     sys.stdout = Tee(args.log)
 
     hashes = {"a4_analysis": hashlib.sha256(__doc__.encode("utf-8")).hexdigest()[:16]}
@@ -179,6 +196,7 @@ def main():
     fm = np.load(args.facts_model)
     gate = json.load(open(args.gate))
     ids = fm["ids"]
+    subject = subject_controls(args.subject_model, ids)
     assert np.array_equal(z["ids"], ids), "a4_measures.npz and a4_facts_model.npz: facts differ"
     assert tuple(int(l) for l in z["layers"]) == LAYERS, z["layers"]
     assert tuple(str(p) for p in z["positions"]) == POSITIONS, z["positions"]
@@ -206,7 +224,12 @@ def main():
     def cov_sets(rs, pi, li):
         k1 = [rs(z["n_subj_tok"][pi]), rs(z["subj_logfreq_mean"][pi]), rs(z["subj_logfreq_min"][pi])]
         ale, lev = rs(z["ale"][pi, li]), rs(z["leverage"][pi, li])
-        ent, pmax = rs(fm["model_ent"]), rs(fm["model_pmax"])
+        if pi == 1:
+            if subject is None:
+                raise ValueError("S3 requires subject-position covariates")
+            ent, pmax = map(rs, subject)
+        else:
+            ent, pmax = rs(fm["model_ent"]), rs(fm["model_pmax"])
         sen = rs(z["s_est_norm"][pi, li])
         cub = lambda cs: [t for c in cs for t in cubic(c)]
         return {"K0": [], "K1": cub(k1), "K1+U_ale": cub(k1 + [ale]),
@@ -255,8 +278,12 @@ def main():
     sec["S1"] = dict(rho=o, labels=lb); table("S1 — covariates K1 + U_ale, final position", o, lb)
     o, lb = run(correct, 0, "P-s_est_norm", mask, KNOWN, boot=boot_main)
     sec["S2"] = dict(rho=o, labels=lb); table("S2 — P without s_est_norm, final position", o, lb)
-    o, lb = run(correct, 1, "P", mask, KNOWN, boot=boot_main)
-    sec["S3"] = dict(rho=o, labels=lb); table("S3 — subject position, covariates P", o, lb)
+    if subject is not None:
+        o, lb = run(correct, 1, "P", mask, KNOWN, boot=boot_main)
+        sec["S3"] = dict(rho=o, labels=lb, controls="subject-position model entropy and top probability")
+        table("S3 — subject position, covariates P", o, lb)
+    else:
+        print("S3 skipped. Supply --subject-model for aligned subject-position controls.")
     o, lb = run(correct_sub, 0, "P", mask, KNOWN, boot=boot_main)
     sec["S4"] = dict(rho=o, labels=lb); table("S4 — label `correct_sub`, covariates P, final", o, lb)
     s5 = {}

@@ -5,8 +5,8 @@
     U_epi = U_tot − U_ale = mean_k KL( p_k ‖ mean_k p_k )
 
 ``U_epi`` is a small difference of two larger numbers (risk R7). It is therefore
-computed directly from the KL form, in which every term of the sum is a
-non-negative contribution and nothing cancels. The entropy difference is returned
+computed directly from the KL form, where each member KL is non-negative
+although individual token terms can have either sign. The entropy difference is returned
 alongside as ``epi_check`` so the two can be compared.
 
 Everything is float64 and works on log-probabilities.
